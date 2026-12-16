@@ -199,6 +199,7 @@ test("work category filters, interactive modal previews, and FAQs work cleanly",
     dialog.getByRole("button", { name: "Pause preview motion", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
 
   await page
     .getByRole("group", { name: "Filter explorations by category" })

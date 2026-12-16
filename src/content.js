@@ -1,12 +1,11 @@
-// Central portfolio data file — all personal details, copy, projects, skills,
-// process steps, services, FAQs, and social links live here for easy updates.
+// Central portfolio data file — edit personal details, projects, skills,
+// process, services, FAQs, and social links here.
 
 export const siteProfile = {
   name: "Sijan Koirala",
   firstName: "Sijan",
   wordmark: "sijan",
   role: "Independent Web Developer",
-  tagline: "Website developer & frontend engineer",
   location: "Biratnagar, Nepal",
   timezone: "Asia/Kathmandu",
   timezoneLabel: "UTC +05:45",
@@ -26,8 +25,7 @@ export const siteProfile = {
 export const navLinks = [
   { id: "about", label: "About" },
   { id: "work", label: "Work" },
-  { id: "process", label: "Process" },
-  { id: "services", label: "What I do" },
+  { id: "services", label: "Services" },
   { id: "faq", label: "FAQ" },
 ];
 
@@ -47,19 +45,11 @@ export const heroContent = {
     "Harmonic — Balance & flow",
   ],
   highlights: [
-    { label: "Based in", value: "Biratnagar, Nepal" },
     { label: "Focus", value: "Frontend & UI Engineering" },
     { label: "Core Stack", value: "React · TypeScript · Node.js" },
-    { label: "Availability", value: "Open for new projects" },
+    { label: "Collaboration", value: "Remote · Async-friendly" },
   ],
 };
-
-export const disciplines = [
-  "Creative development",
-  "Thoughtful interfaces",
-  "Design systems",
-  "Built for the web",
-];
 
 export const aboutContent = {
   eyebrow: "About",
@@ -68,32 +58,26 @@ export const aboutContent = {
   lead: "Hi, I’m Sijan — a website developer & frontend engineer based in Biratnagar, Nepal.",
   paragraphs: [
     "I like the space where design meets development. A layout that breathes. A button that feels right. A website that makes sense on the phone in your hand.",
-    "I build with React, modern CSS, and Node.js, bringing the visual details and the code together from the very first sketch.",
+    "I build with React, TypeScript, modern CSS, and Node.js — bringing visual craft, accessibility, and clean engineering together from the very first sketch.",
   ],
-  quickFacts: [
-    { label: "Location", value: "Biratnagar, Koshi, Nepal" },
-    { label: "Discipline", value: "Design-minded Frontend" },
-    { label: "Languages", value: "English & Nepali" },
-    { label: "Collaboration", value: "Remote & Async-friendly" },
-  ],
-  principles: [
+  skillGroups: [
     {
-      number: "01",
-      title: "Clarity before decoration",
-      description:
-        "Every layout starts with hierarchy, readable typography, and an obvious path for the person using it.",
+      category: "Frontend & UI",
+      items: ["React", "TypeScript", "JavaScript", "Modern CSS", "HTML5"],
     },
     {
-      number: "02",
-      title: "Tactile, responsive craft",
-      description:
-        "Micro-interactions, spacing, and mobile ergonomics are part of the build from day one — never bolted on last.",
+      category: "Backend & Tooling",
+      items: ["Node.js", "Vite", "REST APIs", "Git & GitHub", "Playwright"],
     },
     {
-      number: "03",
-      title: "Fast & accessible by default",
-      description:
-        "Semantic HTML, keyboard navigation, WCAG contrast, and clean prerendered output so every visitor gets the full experience.",
+      category: "Design & Craft",
+      items: [
+        "Design Systems",
+        "Micro-interactions",
+        "WCAG Accessibility",
+        "Static Prerendering",
+        "SEO",
+      ],
     },
   ],
 };
@@ -116,8 +100,8 @@ export const projects = [
     approach:
       "Start with typography and a restrained palette, then apply the same spacing and shape rules to buttons, inputs, and reusable interface elements.",
     deliverables: [
-      "Modular token & scale system",
-      "Interactive toggle, button & input states",
+      "Modular typography & colour token scale",
+      "Interactive toggle, button & checkbox states",
       "Accessible focus & keyboard primitives",
     ],
     tags: ["Design systems", "React", "CSS", "Interface exploration"],
@@ -166,7 +150,7 @@ export const projects = [
     deliverables: [
       "Editorial product showcase layout",
       "Responsive grid & calm browsing flow",
-      "Cohesive visual art direction",
+      "Interactive bag counter & micro-feedback",
     ],
     tags: ["Storefront concept", "Responsive design", "Art direction"],
     liveUrl: null,
@@ -177,31 +161,27 @@ export const projects = [
 export const processSteps = [
   {
     number: "01",
-    title: "Discover & Align",
+    title: "Discover",
     summary:
-      "Clarify the goal, audience, and core message before opening a code editor.",
-    details: "Scope notes, content outline & structure",
+      "Align on goals, audience, and structure before writing a line of code.",
   },
   {
     number: "02",
-    title: "Shape & Prototype",
+    title: "Design",
     summary:
-      "Establish typography, spacing, and visual rhythm directly around real content.",
-    details: "Layout architecture & responsive composition",
+      "Shape typography, layout rhythm, and responsive flow around real content.",
   },
   {
     number: "03",
-    title: "Build & Refine",
+    title: "Build",
     summary:
-      "Write clean, modular React and CSS with thoughtful states, motion, and mobile ergonomics.",
-    details: "Component engineering & interaction polish",
+      "Craft modular React & CSS with tactile interactions and mobile ergonomics.",
   },
   {
     number: "04",
-    title: "Verify & Ship",
+    title: "Ship",
     summary:
-      "Check accessibility, browser behavior, SEO metadata, and fast static delivery before launch.",
-    details: "WCAG checks, performance & deployment",
+      "Verify accessibility, SEO, and fast static performance across devices.",
   },
 ];
 
@@ -225,7 +205,7 @@ export const services = [
     bestFor: "Products, web apps & startups",
     typicalTimeline: "Project-based or ongoing",
     description:
-      "Taking a product idea or an existing design and making it work in the browser, with clear structure, reusable components, and attention to the interactions people use every day.",
+      "Taking a product idea or an existing design and making it work in the browser, with clear structure, reusable components, and attention to everyday interactions.",
     items: [
       "React interfaces & components",
       "Interactive web experiences",
@@ -235,10 +215,10 @@ export const services = [
   {
     title: "A better version of your site",
     category: "REFINE → REBUILD",
-    bestFor: "Teams outgrowing an older website",
+    bestFor: "Teams outgrowing an older site",
     typicalTimeline: "1–3 weeks",
     description:
-      "A fresh look at what you already have. I can help simplify a cluttered layout, fix an awkward mobile experience, or rebuild a website that has outgrown its first version.",
+      "A fresh look at what you already have. I can simplify a cluttered layout, fix an awkward mobile experience, or rebuild a site that has outgrown its first version.",
     items: [
       "Website redesign & rebuilds",
       "Mobile layout improvements",
@@ -247,50 +227,11 @@ export const services = [
   },
 ];
 
-export const skillGroups = [
-  {
-    category: "Frontend & UI",
-    description: "Building crisp, responsive interfaces in the browser.",
-    items: [
-      "React",
-      "JavaScript (ES2024+)",
-      "TypeScript",
-      "HTML5",
-      "Modern CSS",
-      "Responsive Layout",
-    ],
-  },
-  {
-    category: "Backend & Tooling",
-    description: "Shipping reliable code with modern workflows.",
-    items: [
-      "Node.js",
-      "Vite",
-      "REST APIs",
-      "Git & GitHub",
-      "GitHub Actions",
-      "Playwright Testing",
-    ],
-  },
-  {
-    category: "Design & Craft",
-    description: "Bridging visual direction and engineering quality.",
-    items: [
-      "Design Systems",
-      "Typography & Hierarchy",
-      "Micro-interactions",
-      "WCAG Accessibility",
-      "Static Prerendering",
-      "SEO & Metadata",
-    ],
-  },
-];
-
 export const faqs = [
   {
     question: "What kinds of projects do you work on?",
     answer:
-      "Portfolio websites, studio and small-business websites, product landing pages, and interactive React frontend applications — especially where both visual feel and clean engineering matter.",
+      "Portfolio websites, studio and small-business sites, product landing pages, and interactive React frontend applications where both visual feel and clean engineering matter.",
   },
   {
     question: "Can you handle both design and frontend development?",
@@ -298,19 +239,14 @@ export const faqs = [
       "Yes. I enjoy taking a site from early layout and visual direction straight into production React and CSS, or collaborating directly alongside an existing designer or Figma file.",
   },
   {
-    question: "How do remote collaborations work from Biratnagar, Nepal?",
+    question: "How do remote collaborations work from Nepal?",
     answer:
-      "I work comfortably async with clear written updates, preview links, and structured milestones, while overlapping easily with Asia, Europe, and flexible morning/evening windows elsewhere.",
+      "I work async-friendly with clear written updates, live preview links, and structured milestones — overlapping comfortably with Asia, Europe, and flexible morning/evening windows elsewhere.",
   },
   {
     question: "Do your builds cover mobile, performance, and accessibility?",
     answer:
-      "Every project is tested across mobile and desktop viewports, uses semantic HTML and keyboard-friendly controls, respects reduced-motion preferences, and is built for fast loading.",
-  },
-  {
-    question: "What should I share when reaching out?",
-    answer:
-      "A short note on what you’re building, any links or references you like, and your rough timeline. Even an early idea is a great place to start a conversation.",
+      "Every build is tested across mobile and desktop viewports, uses semantic HTML and keyboard-friendly controls, respects reduced-motion preferences, and ships fast static output.",
   },
 ];
 
@@ -327,17 +263,14 @@ export const contactContent = {
 export const socialLinks = [
   {
     label: "GitHub",
-    handle: "@Sijankoirala09",
     href: "https://github.com/Sijankoirala09",
   },
   {
     label: "LinkedIn",
-    handle: "Sijan Koirala",
     href: "https://www.linkedin.com/in/sijan-koirala-2952ba3a3/",
   },
   {
     label: "Instagram",
-    handle: "@siz_z69",
     href: "https://www.instagram.com/siz_z69/",
   },
 ];

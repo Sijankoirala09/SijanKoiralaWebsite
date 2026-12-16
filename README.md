@@ -45,8 +45,9 @@ Prerendered content is wrapped in Cloudflare's `email_off` comments. Preserve th
 
 ## Content and design
 
-- `src/content.js`: project concepts, service descriptions, and social links.
-- `src/App.jsx`: page sections, email address, interactive sculpture, and project views.
+- `src/content.js`: personal profile, bio, skills, project concepts, working process, services, FAQs, and social links.
+- `src/App.jsx`: page sections (Hero, About, Work, Services, FAQ, Contact) and header/footer.
+- `src/components/`: modular UI pieces (`Sculpture`, `ProjectPreviews`, `ProjectDialog`, `NepalClock`, `Icons`).
 - `src/styles.css`: design tokens, responsive layouts, and code-built project artwork.
 - `public/portrait.jpg`: Sijan's original portrait.
 - `public/social-card.png`: social preview.
