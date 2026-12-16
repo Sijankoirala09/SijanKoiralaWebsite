@@ -10,9 +10,28 @@ const Arrow = ({ diagonal = false, className = "", ...props }) => (
     {...props}
   >
     <path
-      d={diagonal ? "M5 19 19 5M5 5h14v14" : "M4 12h16m-6-6 6 6-6 6"}
+      d={diagonal ? "M7 17 17 7M8 7h9v9" : "M5 12h14m-5-5 5 5-5 5"}
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const Chevron = ({ className = "" }) => (
+  <svg
+    className={`chevron ${className}`}
+    viewBox="0 0 16 16"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M6 3.5 10.5 8 6 12.5"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
   </svg>
 );
@@ -25,10 +44,11 @@ function Asterisk({ className = "" }) {
       aria-hidden="true"
     >
       <path
-        d="M50 4v92M4 50h92M17.5 17.5l65 65m0-65-65 65"
+        d="M50 8v84M8 50h84M20.3 20.3l59.4 59.4m0-59.4L20.3 79.7"
         fill="none"
         stroke="currentColor"
-        strokeWidth="15"
+        strokeWidth="12"
+        strokeLinecap="round"
       />
     </svg>
   );
@@ -53,7 +73,7 @@ function NepalClock() {
   return <span className="clock">{time}</span>;
 }
 
-// A small parametric sculpture: every visible rib is an actual projected 3D curve.
+// Parametric anodized-titanium study: every rib is a projected 3D curve.
 function Sculpture() {
   const [variation, setVariation] = useState(0);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
@@ -68,7 +88,7 @@ function Sculpture() {
       const zz = y * Math.sin(tilt) + z * Math.cos(tilt);
       return [
         260 + (x * Math.cos(turn) - yy * Math.sin(turn)),
-        255 + (x * Math.sin(turn) + yy * Math.cos(turn)),
+        245 + (x * Math.sin(turn) + yy * Math.cos(turn)),
         zz,
       ];
     };
@@ -87,7 +107,7 @@ function Sculpture() {
           ),
         );
       }
-      const light = 48 + Math.sin(u - 0.5) * 9;
+      const light = 58 + Math.sin(u - 0.5) * 14 + Math.cos(u * 2) * 4;
       result.push({
         d:
           points
@@ -96,11 +116,12 @@ function Sculpture() {
             )
             .join(" ") + "Z",
         depth: project(radius * Math.cos(u), radius * Math.sin(u), 0)[2],
-        fill: `hsl(10 86% ${light}%)`,
+        fill: `hsl(214 54% ${light}%)`,
       });
     }
     return result.sort((a, b) => a.depth - b.depth);
   }, [pointer, variation]);
+
   const move = (event) => {
     if (
       event.pointerType === "touch" ||
@@ -115,6 +136,7 @@ function Sculpture() {
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => setPointer(next));
   };
+
   return (
     <div
       className="sculpture"
@@ -124,34 +146,28 @@ function Sculpture() {
         setPointer({ x: 0, y: 0 });
       }}
     >
-      <div className="sculpture-cross cross-one" aria-hidden="true">
-        +
-      </div>
-      <div className="sculpture-cross cross-two" aria-hidden="true">
-        +
-      </div>
       <svg
         className="sculpture-svg"
-        viewBox="0 0 520 510"
+        viewBox="0 0 520 490"
         role="img"
-        aria-label="An orange sculptural loop made of a hundred fine ribs"
+        aria-label="An anodized blue sculptural loop made of a hundred fine ribs"
       >
         <ellipse
-          cx="275"
-          cy="463"
-          rx="119"
-          ry="9"
-          fill="#252016"
-          opacity=".07"
+          cx="265"
+          cy="448"
+          rx="124"
+          ry="10"
+          fill="#0b192e"
+          opacity=".10"
         />
-        <g stroke="#a62b18" strokeWidth="0.75" strokeLinejoin="round">
+        <g stroke="#1f4578" strokeWidth="0.7" strokeLinejoin="round">
           {ribs.map((rib, i) => (
             <path key={i} d={rib.d} fill={rib.fill} />
           ))}
         </g>
       </svg>
       <div className="sculpture-caption">
-        <span>FIG. 0{(variation % 3) + 1} — FORM & FEELING</span>
+        <span>FIG. 0{(variation % 3) + 1} — Form & feeling</span>
         <button
           onClick={() => setVariation((v) => v + 1)}
           aria-label="Change sculpture shape"
@@ -160,10 +176,12 @@ function Sculpture() {
             <path
               d="M19 8a8 8 0 1 0 1 7M19 3v5h-5"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
           </svg>
-          <span>Play a little</span>
+          <span>Next form</span>
         </button>
       </div>
     </div>
@@ -175,11 +193,8 @@ function ApexPreview() {
     <div className="project-art apex-art" aria-hidden="true">
       <div className="apex-sheet">
         <div className="mock-top">
-          <span className="apex-logo">
-            a<span>↗</span>
-          </span>
-          <span>apex / interface essentials</span>
-          <span>V.01</span>
+          <span className="apex-logo">apex</span>
+          <span>Interface System · v1.0</span>
         </div>
         <div className="apex-title">
           Small details.
@@ -188,16 +203,15 @@ function ApexPreview() {
         </div>
         <div className="apex-components">
           <div className="apex-type">
-            <small>01 / TYPOGRAPHY</small>
-            <span>
-              Aa<span className="type-dot">.</span>
-            </span>
-            <div>Space to make your mark.</div>
+            <small>Typography</small>
+            <span>Aa</span>
+            <div>Balanced rhythm & scale</div>
           </div>
           <div className="apex-controls">
-            <small>02 / ELEMENTS</small>
+            <small>Controls</small>
             <div className="mock-button">
-              Make it happen <span>↗</span>
+              <span>Continue</span>
+              <span>›</span>
             </div>
             <div className="control-row">
               <span className="mock-toggle" />
@@ -212,12 +226,7 @@ function ApexPreview() {
             </div>
           </div>
         </div>
-        <div className="mock-bottom">
-          <span>A considered component study</span>
-          <span>Built to belong together. ↗</span>
-        </div>
       </div>
-      <span className="art-corner">SYSTEMS, WITH SOUL.</span>
     </div>
   );
 }
@@ -225,10 +234,8 @@ function ApexPreview() {
 function ChronosPreview() {
   return (
     <div className="project-art chronos-art" aria-hidden="true">
-      <span className="chronos-wordmark">
-        chronos<span>®</span>
-      </span>
-      <span className="chronos-caption">SOUND, GIVEN SHAPE.</span>
+      <span className="chronos-wordmark">chronos</span>
+      <span className="chronos-caption">Spatial Audio Study</span>
       <div className="record">
         <div className="record-center">
           <Asterisk />
@@ -237,15 +244,15 @@ function ChronosPreview() {
       <div className="audio-player">
         <div>
           <span className="audio-track">Somewhere, slower.</span>
-          <span className="audio-artist">A study in sound & motion</span>
+          <span className="audio-artist">Sound & motion concept</span>
         </div>
         <span className="audio-play">▶</span>
         <div className="waveform">
-          {Array.from({ length: 39 }, (_, i) => (
+          {Array.from({ length: 34 }, (_, i) => (
             <i
               key={i}
               style={{
-                height: `${10 + Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.3)) * 26}px`,
+                height: `${8 + Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.3)) * 22}px`,
               }}
             />
           ))}
@@ -263,33 +270,27 @@ function VervePreview() {
     <div className="project-art verve-art" aria-hidden="true">
       <div className="verve-site">
         <div className="verve-nav">
-          <span>verve.</span>
-          <span>Objects for everyday.</span>
-          <span>Bag (0) ↗</span>
+          <span>verve</span>
+          <span>Everyday Objects</span>
+          <span>Bag (0)</span>
         </div>
         <div className="verve-grid">
           <div className="verve-copy">
-            <small>LESS, BUT CONSIDERED.</small>
+            <small>Less, considered</small>
             <span>
               Good things.
               <br />
               <em>Quietly made.</em>
             </span>
-            <div>
-              Explore the collection <span>↗</span>
-            </div>
+            <div>Explore collection ›</div>
           </div>
           <div className="vase-scene">
             <div className="vase-shadow" />
             <div className="vase">
               <div className="vase-opening" />
             </div>
-            <span>THE EVERYDAY VESSEL — 01</span>
+            <span>Vessel 01</span>
           </div>
-        </div>
-        <div className="verve-bottom">
-          <span>Natural forms. Everyday rituals.</span>
-          <span>Designed to stay.</span>
         </div>
       </div>
     </div>
@@ -339,7 +340,7 @@ function ProjectDialog({ project, onClose }) {
       </button>
       <Preview />
       <div className="dialog-body">
-        <span className="eyebrow">{project.number} / INDEPENDENT CONCEPT</span>
+        <span className="eyebrow">{project.number} · Concept study</span>
         <h2 id="project-title">{project.title}</h2>
         <p className="dialog-intro">{project.description}</p>
         <div className="dialog-details">
@@ -362,11 +363,11 @@ function ProjectDialog({ project, onClose }) {
           preview, not a live client product.
         </p>
         <a
-          className="text-link"
+          className="apple-link"
           href="mailto:sijankoirala.official@gmail.com?subject=Let%E2%80%99s%20build%20something"
           onClick={onClose}
         >
-          Have something like this in mind? <Arrow diagonal />
+          Have something like this in mind? <Chevron />
         </a>
       </div>
     </dialog>
@@ -380,6 +381,7 @@ function App() {
   const [activeSection, setActiveSection] = useState("");
   const copyTimer = useRef(null);
   useEffect(() => () => clearTimeout(copyTimer.current), []);
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -394,6 +396,7 @@ function App() {
       .forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, []);
+
   useEffect(() => {
     if (!menuOpen) return;
     const close = (e) => {
@@ -405,6 +408,7 @@ function App() {
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
   }, [menuOpen]);
+
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText("sijankoirala.official@gmail.com");
@@ -422,52 +426,49 @@ function App() {
         Skip to content
       </a>
       <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="Sijan Koirala home">
-          sijan<span className="brand-star">✳</span>
-        </a>
-        <span className="header-role">
-          INDEPENDENT
-          <br />
-          WEB DEVELOPER
-        </span>
-        <nav
-          id="navigation"
-          className={menuOpen ? "navigation is-open" : "navigation"}
-          aria-label="Main navigation"
-        >
-          {[
-            ["work", "Work"],
-            ["about", "About"],
-            ["services", "What I do"],
-          ].map(([id, label]) => (
+        <div className="header-inner page-width">
+          <a className="wordmark" href="#top" aria-label="Sijan Koirala home">
+            sijan
+          </a>
+          <span className="header-role">Independent Web Developer</span>
+          <nav
+            id="navigation"
+            className={menuOpen ? "navigation is-open" : "navigation"}
+            aria-label="Main navigation"
+          >
+            {[
+              ["work", "Work"],
+              ["about", "About"],
+              ["services", "What I do"],
+            ].map(([id, label]) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                aria-current={activeSection === id ? "location" : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
+                {label}
+              </a>
+            ))}
             <a
-              key={id}
-              href={`#${id}`}
-              aria-current={activeSection === id ? "location" : undefined}
+              className="nav-contact"
+              href="#contact"
               onClick={() => setMenuOpen(false)}
             >
-              {label}
-              <span className="nav-dot" />
+              Let’s talk
             </a>
-          ))}
-          <a
-            className="nav-contact"
-            href="#contact"
-            onClick={() => setMenuOpen(false)}
+          </nav>
+          <button
+            className="menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="navigation"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            onClick={() => setMenuOpen((open) => !open)}
           >
-            Let’s talk <Arrow diagonal />
-          </a>
-        </nav>
-        <button
-          className="menu-toggle"
-          aria-expanded={menuOpen}
-          aria-controls="navigation"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span />
-          <span />
-        </button>
+            <span />
+            <span />
+          </button>
+        </div>
       </header>
 
       <main id="main">
@@ -477,74 +478,48 @@ function App() {
           aria-labelledby="hero-title"
         >
           <div className="hero-topline">
-            <span>
-              <i className="status-dot" /> OPEN FOR COLLABORATIONS
+            <span className="availability-pill">
+              <i className="status-dot" /> Open for collaborations
             </span>
-            <span>
-              Biratnagar, NEPAL <span className="small-star">✳</span>{" "}
+            <span className="location-meta">
+              Biratnagar, Nepal <span aria-hidden="true">·</span>{" "}
               <NepalClock />
             </span>
           </div>
           <div className="hero-main">
             <div className="hero-copy">
-              <span className="hero-intro">HEY, I’M SIJAN KOIRALA.</span>
+              <span className="hero-intro">Sijan Koirala</span>
               <h1 id="hero-title">
                 A little craft.
-                <br />A lot of{" "}
-                <span className="code-word">
-                  code
-                  <svg
-                    viewBox="0 0 400 25"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M2 16Q180-5 395 10M38 23Q200 4 364 19"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="3"
-                    />
-                  </svg>
-                </span>
-                <span className="orange">.</span>
+                <br />
+                <span>A lot of code.</span>
               </h1>
-              <div className="hero-bottom">
-                <p>
-                  I’m a web developer who cares about how things <em>feel.</em>{" "}
-                  Turning good ideas into websites with character, clarity, and
-                  a purpose.
-                </p>
-                <a
-                  href="#work"
-                  className="circle-link"
-                  aria-label="Explore selected work"
-                >
-                  <Arrow />
-                  <span>
-                    SCROLL TO
-                    <br />
-                    EXPLORE
-                  </span>
+              <p className="hero-description">
+                I’m a web developer who cares about how things <em>feel</em>.
+                Turning good ideas into websites with character, clarity, and
+                purpose.
+              </p>
+              <div className="hero-actions">
+                <a href="#work" className="primary-pill">
+                  Explore work
+                </a>
+                <a href="#contact" className="apple-link">
+                  Get in touch <Chevron />
                 </a>
               </div>
             </div>
             <Sculpture />
           </div>
-          <div className="hero-footnote">
-            <span>GOOD DESIGN. CLEAN CODE. A HUMAN TOUCH.</span>
-            <span>
-              SCROLL A LITTLE <span>↓</span>
-            </span>
-          </div>
         </section>
 
         <div className="discipline-strip" aria-label="Focus areas">
-          <span>Creative development</span>
-          <Asterisk />
-          <span>Thoughtful interfaces</span>
-          <Asterisk />
-          <span>Built for the web</span>
-          <Asterisk />
+          <div className="page-width discipline-inner">
+            <span>Creative development</span>
+            <span className="strip-divider" aria-hidden="true" />
+            <span>Thoughtful interfaces</span>
+            <span className="strip-divider" aria-hidden="true" />
+            <span>Built for the web</span>
+          </div>
         </div>
 
         <section
@@ -552,23 +527,17 @@ function App() {
           id="work"
           aria-labelledby="work-title"
         >
-          <div className="section-top">
-            <span className="eyebrow">01 / SELECTED EXPLORATIONS</span>
-            <span className="section-aside">
-              A few ideas, brought into focus.
-            </span>
-          </div>
           <div className="section-heading">
-            <h2 id="work-title">
-              Pixels with
-              <br />
-              <span className="serif">a point of view.</span>
-            </h2>
+            <div>
+              <span className="eyebrow">Selected Explorations</span>
+              <h2 id="work-title">
+                Pixels with{" "}
+                <span className="muted-heading">a point of view.</span>
+              </h2>
+            </div>
             <p>
-              A selection of interface concepts exploring systems, sound, and
-              everyday objects.
-              <br />
-              <span>Different directions. The same care.</span>
+              Interface concepts exploring systems, sound, and everyday objects.
+              Different directions, the same care.
             </p>
           </div>
           <div className="projects-grid">
@@ -586,12 +555,12 @@ function App() {
                   >
                     <Preview />
                     <span className="project-hover">
-                      Explore the idea <Arrow diagonal />
+                      Explore <Arrow diagonal />
                     </span>
                   </button>
                   <div className="project-info">
                     <div>
-                      <span className="project-number">/{project.number}</span>
+                      <span className="project-number">{project.number}</span>
                       <h3>
                         <button onClick={() => setActiveProject(project)}>
                           {project.title}
@@ -609,19 +578,19 @@ function App() {
                   </div>
                   <div className="project-meta">
                     <span>{project.category}</span>
-                    <span>CONCEPT STUDY</span>
+                    <span>Concept Study</span>
                   </div>
                 </article>
               );
             })}
           </div>
           <a
-            className="text-link github-link"
+            className="apple-link github-link"
             href="https://github.com/Sijankoirala09"
             target="_blank"
             rel="noreferrer"
           >
-            A little more under the hood. Find me on GitHub <Arrow diagonal />
+            More under the hood on GitHub <Chevron />
           </a>
         </section>
 
@@ -641,26 +610,20 @@ function App() {
                   alt="Sijan Koirala, web developer based in Nepal"
                 />
               </div>
-              <span className="photo-sticker">
-                A PERSON,
-                <br />
-                <em>not a template.</em>
-                <Asterisk />
-              </span>
               <div className="photo-caption">
-                <span>SIJAN KOIRALA</span>
-                <span>27.7172° N, 85.3240° E</span>
+                <span>Sijan Koirala</span>
+                <span>Biratnagar, Nepal</span>
               </div>
             </div>
             <div className="about-copy">
-              <span className="eyebrow">02 / THE PERSON BEHIND THE PIXELS</span>
+              <span className="eyebrow">About</span>
               <h2 id="about-title">
                 Curious mind.
                 <br />
-                <span className="serif">Careful hands.</span>
+                <span className="muted-heading">Careful hands.</span>
               </h2>
               <p className="about-lead">
-                Hi, I’m Sijan. A website developer & frontend engineer, based in
+                Hi, I’m Sijan — a website developer & frontend engineer based in
                 Biratnagar, Nepal.
               </p>
               <p>
@@ -674,11 +637,7 @@ function App() {
               </p>
               <div className="about-signoff">
                 <span className="signature">Sijan.</span>
-                <span>
-                  BASED IN NEPAL.
-                  <br />
-                  BUILDING FOR THE WEB.
-                </span>
+                <span>Based in Nepal · Building for the web</span>
               </div>
             </div>
           </div>
@@ -689,16 +648,14 @@ function App() {
           id="services"
           aria-labelledby="services-title"
         >
-          <div className="section-top">
-            <span className="eyebrow">03 / WHAT I BRING TO THE TABLE</span>
-            <Asterisk />
-          </div>
           <div className="section-heading">
-            <h2 id="services-title">
-              From “what if”
-              <br />
-              <span className="serif">to live on the web.</span>
-            </h2>
+            <div>
+              <span className="eyebrow">What I bring to the table</span>
+              <h2 id="services-title">
+                From “what if”{" "}
+                <span className="muted-heading">to live on the web.</span>
+              </h2>
+            </div>
             <p>
               Have an idea, a design, or a website that needs a fresh pair of
               eyes? Here’s where I can help.
@@ -731,7 +688,7 @@ function App() {
             ))}
           </div>
           <div className="toolbox">
-            <span className="eyebrow">TOOLS OF THE TRADE</span>
+            <span className="eyebrow">Tools of the trade</span>
             <div>
               {[
                 "React",
@@ -754,11 +711,9 @@ function App() {
         >
           <div className="page-width">
             <div className="contact-top">
-              <span className="eyebrow">
-                04 / YOUR NEXT GOOD IDEA STARTS HERE
-              </span>
+              <span className="eyebrow">Your next idea starts here</span>
               <span>
-                <i className="status-dot" /> LET’S MAKE SOMETHING
+                <i className="status-dot" /> Let’s make something
               </span>
             </div>
             <a
@@ -768,7 +723,7 @@ function App() {
               <h2 id="contact-title">
                 Got a good
                 <br />
-                <span className="serif">feeling?</span>
+                <span>feeling?</span>
               </h2>
               <Arrow diagonal />
             </a>
@@ -776,7 +731,7 @@ function App() {
               <p>
                 A new website. An interesting collaboration.
                 <br />
-                Or just a hello. I’d love to hear it.
+                Or just a hello — I’d love to hear it.
               </p>
               <div className="email-block">
                 <a href="mailto:sijankoirala.official@gmail.com">
@@ -789,10 +744,16 @@ function App() {
                       y="6"
                       width="9"
                       height="9"
-                      rx="1"
+                      rx="1.5"
                       stroke="currentColor"
+                      strokeWidth="1.3"
                     />
-                    <path d="M11 3H3v8" stroke="currentColor" />
+                    <path
+                      d="M11 3H4.5A1.5 1.5 0 0 0 3 4.5V11"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                      strokeLinecap="round"
+                    />
                   </svg>
                   <span aria-live="polite">{copyState}</span>
                 </button>
@@ -801,31 +762,33 @@ function App() {
           </div>
         </section>
       </main>
-      <footer className="site-footer page-width">
-        <a className="footer-brand" href="#top">
-          sijan<span>✳</span>
-        </a>
-        <span className="footer-credit">
-          © 2026 SIJAN KOIRALA
-          <br />
-          MADE WITH INTENTION, IN NEPAL.
-        </span>
-        <div className="social-links">
-          {socialLinks.map((link) => (
-            <a
-              href={link.href}
-              key={link.label}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {link.label} <Arrow diagonal />
-            </a>
-          ))}
+
+      <footer className="site-footer">
+        <div className="page-width footer-inner">
+          <a className="footer-brand" href="#top">
+            sijan
+          </a>
+          <span className="footer-credit">
+            © 2026 Sijan Koirala · Made with intention in Nepal.
+          </span>
+          <div className="social-links">
+            {socialLinks.map((link) => (
+              <a
+                href={link.href}
+                key={link.label}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {link.label} <Arrow diagonal />
+              </a>
+            ))}
+          </div>
+          <a className="back-top" href="#top" aria-label="Back to top">
+            ↑
+          </a>
         </div>
-        <a className="back-top" href="#top" aria-label="Back to top">
-          ↑
-        </a>
       </footer>
+
       {activeProject && (
         <ProjectDialog
           project={activeProject}
