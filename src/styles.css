@@ -197,6 +197,24 @@ p {
   line-height: 1;
 }
 
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.brand-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1px solid rgba(11, 35, 75, 0.14);
+  box-shadow: 0 2px 8px rgba(11, 35, 75, 0.1);
+  flex-shrink: 0;
+}
+
 .header-role {
   font-size: 12px;
   font-weight: 500;
@@ -509,7 +527,7 @@ p {
 
 /* Discipline strip */
 .discipline-strip {
-  background: rgba(235, 242, 252, 0.72);
+  background: rgba(255, 255, 255, 0.72);
   border-block: 1px solid var(--line);
   padding-block: 22px;
 }
@@ -1243,7 +1261,7 @@ p {
 /* About */
 .about-section {
   background: var(--surface);
-  border-block: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   padding-block: 104px;
 }
 
@@ -1330,6 +1348,10 @@ p {
 }
 
 /* Services */
+.services-section {
+  border-top: 1px solid var(--line);
+}
+
 .services-list {
   border-top: 1px solid var(--line-strong);
 }
@@ -1874,6 +1896,11 @@ p {
   }
   .header-inner {
     height: 52px;
+    gap: 12px;
+  }
+  .brand-avatar {
+    width: 28px;
+    height: 28px;
   }
   .header-role {
     font-size: 11px;

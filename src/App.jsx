@@ -460,7 +460,14 @@ function App() {
       <header className="site-header">
         <div className="header-inner page-width">
           <a className="wordmark" href="#top" aria-label="Sijan Koirala home">
-            sijan
+            <img
+              className="brand-avatar"
+              src="/portrait.jpg"
+              alt=""
+              width="32"
+              height="32"
+            />
+            <span>sijan</span>
           </a>
           <span className="header-role">Independent Web Developer</span>
           <nav
@@ -469,8 +476,8 @@ function App() {
             aria-label="Main navigation"
           >
             {[
-              ["work", "Work"],
               ["about", "About"],
+              ["work", "Work"],
               ["services", "What I do"],
             ].map(([id, label]) => (
               <a
@@ -556,6 +563,54 @@ function App() {
         </div>
 
         <section
+          className="about-section"
+          id="about"
+          aria-labelledby="about-title"
+        >
+          <div className="page-width about-inner">
+            <div className="about-photo">
+              <div className="photo-frame">
+                <img
+                  src="/portrait.jpg"
+                  width="460"
+                  height="460"
+                  alt="Sijan Koirala, web developer based in Nepal"
+                />
+              </div>
+              <div className="photo-caption">
+                <span>Sijan Koirala</span>
+                <span>Biratnagar, Nepal</span>
+              </div>
+            </div>
+            <div className="about-copy">
+              <span className="eyebrow">About</span>
+              <h2 id="about-title">
+                Curious mind.
+                <br />
+                <span className="muted-heading">Careful hands.</span>
+              </h2>
+              <p className="about-lead">
+                Hi, I’m Sijan — a website developer & frontend engineer based in
+                Biratnagar, Nepal.
+              </p>
+              <p>
+                I like the space where design meets development. A layout that
+                breathes. A button that feels right. A website that makes sense
+                on the phone in your hand.
+              </p>
+              <p>
+                I build with React, modern CSS, and Node.js, bringing the visual
+                details and the code together from the very first sketch.
+              </p>
+              <div className="about-signoff">
+                <span className="signature">Sijan.</span>
+                <span>Based in Nepal · Building for the web</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
           className="work-section page-width section-space"
           id="work"
           aria-labelledby="work-title"
@@ -630,55 +685,6 @@ function App() {
           >
             More under the hood on GitHub <Chevron />
           </a>
-        </section>
-
-        <section
-          className="about-section"
-          id="about"
-          aria-labelledby="about-title"
-        >
-          <div className="page-width about-inner">
-            <div className="about-photo">
-              <div className="photo-frame">
-                <img
-                  src="/portrait.jpg"
-                  width="460"
-                  height="460"
-                  loading="lazy"
-                  alt="Sijan Koirala, web developer based in Nepal"
-                />
-              </div>
-              <div className="photo-caption">
-                <span>Sijan Koirala</span>
-                <span>Biratnagar, Nepal</span>
-              </div>
-            </div>
-            <div className="about-copy">
-              <span className="eyebrow">About</span>
-              <h2 id="about-title">
-                Curious mind.
-                <br />
-                <span className="muted-heading">Careful hands.</span>
-              </h2>
-              <p className="about-lead">
-                Hi, I’m Sijan — a website developer & frontend engineer based in
-                Biratnagar, Nepal.
-              </p>
-              <p>
-                I like the space where design meets development. A layout that
-                breathes. A button that feels right. A website that makes sense
-                on the phone in your hand.
-              </p>
-              <p>
-                I build with React, modern CSS, and Node.js, bringing the visual
-                details and the code together from the very first sketch.
-              </p>
-              <div className="about-signoff">
-                <span className="signature">Sijan.</span>
-                <span>Based in Nepal · Building for the web</span>
-              </div>
-            </div>
-          </div>
         </section>
 
         <section
