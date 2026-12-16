@@ -1,5 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { projects, services, socialLinks } from "./content.js";
+import {
+  aboutContent,
+  contactContent,
+  disciplines,
+  faqs,
+  heroContent,
+  navLinks,
+  processSteps,
+  projects,
+  services,
+  siteProfile,
+  skillGroups,
+  socialLinks,
+} from "./content.js";
 
 const Arrow = ({ diagonal = false, className = "", ...props }) => (
   <svg
@@ -54,13 +67,13 @@ function Asterisk({ className = "" }) {
   );
 }
 
-function NepalClock() {
-  const [time, setTime] = useState("UTC +05:45");
+function NepalClock({ className = "clock" }) {
+  const [time, setTime] = useState(siteProfile.timezoneLabel);
   useEffect(() => {
     const tick = () =>
       setTime(
         new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Asia/Kathmandu",
+          timeZone: siteProfile.timezone,
           hour: "2-digit",
           minute: "2-digit",
           hour12: false,
@@ -70,21 +83,18 @@ function NepalClock() {
     const timer = setInterval(tick, 10000);
     return () => clearInterval(timer);
   }, []);
-  return <span className="clock">{time}</span>;
+  return <span className={className}>{time}</span>;
 }
 
 // Parametric anodized-titanium study: every rib is a projected 3D curve.
-const SCULPTURE_FORMS = [
-  "Torus — Form & feeling",
-  "Trefoil — Tension & rhythm",
-  "Harmonic — Balance & flow",
-];
-
 function Sculpture() {
   const [variation, setVariation] = useState(0);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const frame = useRef(0);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  const formIndex = variation % heroContent.sculptureForms.length;
+
   const ribs = useMemo(() => {
     const result = [];
     const tilt = 0.88 + pointer.y * 0.22;
@@ -100,8 +110,8 @@ function Sculpture() {
     };
     for (let i = 0; i < 100; i++) {
       const u = (i / 100) * Math.PI * 2;
-      const radius = 151 + (variation % 3 === 1 ? 13 * Math.cos(3 * u) : 0);
-      const tube = 63 + (variation % 3 === 2 ? 14 * Math.sin(2 * u) : 0);
+      const radius = 151 + (formIndex === 1 ? 13 * Math.cos(3 * u) : 0);
+      const tube = 63 + (formIndex === 2 ? 14 * Math.sin(2 * u) : 0);
       const points = [];
       for (let j = 0; j <= 48; j++) {
         const v = (j / 48) * Math.PI * 2;
@@ -131,7 +141,7 @@ function Sculpture() {
       });
     }
     return result.sort((a, b) => a.depth - b.depth);
-  }, [pointer, variation]);
+  }, [pointer, variation, formIndex]);
 
   const move = (event) => {
     if (
@@ -147,8 +157,6 @@ function Sculpture() {
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => setPointer(next));
   };
-
-  const formIndex = variation % 3;
 
   return (
     <div
@@ -189,32 +197,60 @@ function Sculpture() {
       </svg>
       <div className="sculpture-caption">
         <span>
-          FIG. 0{formIndex + 1} · {SCULPTURE_FORMS[formIndex]}
+          FIG. 0{formIndex + 1} · {heroContent.sculptureForms[formIndex]}
         </span>
-        <button
-          type="button"
-          onClick={() => setVariation((v) => v + 1)}
-          aria-label="Change sculpture shape"
-        >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M19 8a8 8 0 1 0 1 7M19 3v5h-5"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span>Next form</span>
-        </button>
+        <div className="sculpture-controls">
+          <div className="sculpture-steps" aria-label="Sculpture form presets">
+            {heroContent.sculptureForms.map((label, idx) => (
+              <button
+                key={label}
+                type="button"
+                className={
+                  idx === formIndex
+                    ? "sculpture-step is-active"
+                    : "sculpture-step"
+                }
+                aria-label={`Select form 0${idx + 1}: ${label}`}
+                aria-pressed={idx === formIndex}
+                onClick={() => setVariation(idx)}
+              >
+                0{idx + 1}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="sculpture-next"
+            onClick={() => setVariation((v) => v + 1)}
+            aria-label="Change sculpture shape"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M19 8a8 8 0 1 0 1 7M19 3v5h-5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>Next form</span>
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-function ApexPreview() {
+function ApexPreview({ interactive = false }) {
+  const [toggled, setToggled] = useState(true);
+  const [checked, setChecked] = useState(true);
+  const [clicked, setClicked] = useState(false);
+
   return (
-    <div className="project-art apex-art" aria-hidden="true">
+    <div
+      className="project-art apex-art"
+      aria-hidden={interactive ? undefined : "true"}
+    >
       <div className="apex-sheet">
         <div className="mock-top">
           <span className="apex-logo">apex</span>
@@ -233,13 +269,55 @@ function ApexPreview() {
           </div>
           <div className="apex-controls">
             <small>Controls</small>
-            <div className="mock-button">
-              <span>Continue</span>
-              <span>›</span>
-            </div>
+            {interactive ? (
+              <button
+                type="button"
+                className="mock-button mock-interactive"
+                onClick={() => setClicked((c) => !c)}
+              >
+                <span>{clicked ? "Confirmed" : "Continue"}</span>
+                <span>{clicked ? "✓" : "›"}</span>
+              </button>
+            ) : (
+              <div className="mock-button">
+                <span>Continue</span>
+                <span>›</span>
+              </div>
+            )}
             <div className="control-row">
-              <span className="mock-toggle" />
-              <span className="mock-check">✓</span>
+              {interactive ? (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Toggle demo switch"
+                    aria-pressed={toggled}
+                    className={
+                      toggled
+                        ? "mock-toggle mock-interactive"
+                        : "mock-toggle is-off mock-interactive"
+                    }
+                    onClick={() => setToggled((t) => !t)}
+                  />
+                  <button
+                    type="button"
+                    aria-label="Toggle demo checkbox"
+                    aria-pressed={checked}
+                    className={
+                      checked
+                        ? "mock-check mock-interactive"
+                        : "mock-check is-unchecked mock-interactive"
+                    }
+                    onClick={() => setChecked((c) => !c)}
+                  >
+                    {checked ? "✓" : ""}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className="mock-toggle" />
+                  <span className="mock-check">✓</span>
+                </>
+              )}
               <span className="mock-plus">+</span>
             </div>
             <div className="mock-swatches">
@@ -255,9 +333,18 @@ function ApexPreview() {
   );
 }
 
-function ChronosPreview() {
+function ChronosPreview({ interactive = false }) {
+  const [playing, setPlaying] = useState(false);
+
   return (
-    <div className="project-art chronos-art" aria-hidden="true">
+    <div
+      className={
+        playing
+          ? "project-art chronos-art is-playing"
+          : "project-art chronos-art"
+      }
+      aria-hidden={interactive ? undefined : "true"}
+    >
       <span className="chronos-wordmark">chronos</span>
       <span className="chronos-caption">Spatial Audio Study</span>
       <div className="record">
@@ -270,33 +357,51 @@ function ChronosPreview() {
           <span className="audio-track">Somewhere, slower.</span>
           <span className="audio-artist">Sound & motion concept</span>
         </div>
-        <span className="audio-play">▶</span>
+        {interactive ? (
+          <button
+            type="button"
+            className="audio-play mock-interactive"
+            aria-label={playing ? "Pause preview motion" : "Play preview motion"}
+            aria-pressed={playing}
+            onClick={() => setPlaying((p) => !p)}
+          >
+            {playing ? "❚❚" : "▶"}
+          </button>
+        ) : (
+          <span className="audio-play">▶</span>
+        )}
         <div className="waveform">
           {Array.from({ length: 34 }, (_, i) => (
             <i
               key={i}
               style={{
                 height: `${(8 + Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.3)) * 22).toFixed(2)}px`,
+                animationDelay: `${(i % 7) * 0.08}s`,
               }}
             />
           ))}
         </div>
         <span className="audio-time">
-          01:24 <span>/ 04:08</span>
+          {playing ? "01:38" : "01:24"} <span>/ 04:08</span>
         </span>
       </div>
     </div>
   );
 }
 
-function VervePreview() {
+function VervePreview({ interactive = false }) {
+  const [bagCount, setBagCount] = useState(0);
+
   return (
-    <div className="project-art verve-art" aria-hidden="true">
+    <div
+      className="project-art verve-art"
+      aria-hidden={interactive ? undefined : "true"}
+    >
       <div className="verve-site">
         <div className="verve-nav">
           <span>verve</span>
           <span>Everyday Objects</span>
-          <span>Bag (0)</span>
+          <span>Bag ({bagCount})</span>
         </div>
         <div className="verve-grid">
           <div className="verve-copy">
@@ -306,7 +411,17 @@ function VervePreview() {
               <br />
               <em>Quietly made.</em>
             </span>
-            <div>Explore collection ›</div>
+            {interactive ? (
+              <button
+                type="button"
+                className="verve-cta mock-interactive"
+                onClick={() => setBagCount((c) => (c + 1) % 4)}
+              >
+                {bagCount > 0 ? "Added to bag ✓" : "Explore collection ›"}
+              </button>
+            ) : (
+              <div>Explore collection ›</div>
+            )}
           </div>
           <div className="vase-scene">
             <div className="vase-shadow" />
@@ -363,11 +478,27 @@ function ProjectDialog({ project, onClose }) {
       >
         ×
       </button>
-      <Preview />
+      <Preview interactive />
       <div className="dialog-body">
-        <span className="eyebrow">{project.number} · Concept study</span>
+        <span className="eyebrow">
+          {project.number} · {project.status} · {project.year}
+        </span>
         <h2 id="project-title">{project.title}</h2>
         <p className="dialog-intro">{project.description}</p>
+        <div className="dialog-specs">
+          <div>
+            <small>Role</small>
+            <span>{project.role}</span>
+          </div>
+          <div>
+            <small>Focus</small>
+            <span>{project.filterGroup}</span>
+          </div>
+          <div>
+            <small>Status</small>
+            <span>{project.status}</span>
+          </div>
+        </div>
         <div className="dialog-details">
           <div>
             <h3>The idea</h3>
@@ -378,6 +509,16 @@ function ProjectDialog({ project, onClose }) {
             <p>{project.approach}</p>
           </div>
         </div>
+        {project.deliverables?.length > 0 && (
+          <div className="dialog-deliverables">
+            <h3>What’s explored</h3>
+            <ul>
+              {project.deliverables.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className="project-tags">
           {project.tags.map((tag) => (
             <span key={tag}>{tag}</span>
@@ -387,13 +528,25 @@ function ProjectDialog({ project, onClose }) {
           An interface exploration from my portfolio. The artwork is a concept
           preview, not a live client product.
         </p>
-        <a
-          className="apple-link"
-          href="mailto:sijankoirala.official@gmail.com?subject=Let%E2%80%99s%20build%20something"
-          onClick={onClose}
-        >
-          Have something like this in mind? <Chevron />
-        </a>
+        <div className="dialog-actions">
+          <a
+            className="apple-link"
+            href={`mailto:${siteProfile.email}?subject=${encodeURIComponent(`Project inquiry (${project.title})`)}`}
+            onClick={onClose}
+          >
+            Have something like this in mind? <Chevron />
+          </a>
+          {project.liveUrl && (
+            <a
+              className="apple-link"
+              href={project.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Visit live site <Arrow diagonal />
+            </a>
+          )}
+        </div>
       </div>
     </dialog>
   );
@@ -402,10 +555,24 @@ function ProjectDialog({ project, onClose }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
+  const [activeFilter, setActiveFilter] = useState("All");
   const [copyState, setCopyState] = useState("Copy email");
   const [activeSection, setActiveSection] = useState("");
   const copyTimer = useRef(null);
   useEffect(() => () => clearTimeout(copyTimer.current), []);
+
+  const filterCategories = useMemo(
+    () => ["All", ...new Set(projects.map((p) => p.filterGroup))],
+    [],
+  );
+
+  const visibleProjects = useMemo(
+    () =>
+      activeFilter === "All"
+        ? projects
+        : projects.filter((p) => p.filterGroup === activeFilter),
+    [activeFilter],
+  );
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -443,7 +610,7 @@ function App() {
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText("sijankoirala.official@gmail.com");
+      await navigator.clipboard.writeText(siteProfile.email);
       setCopyState("Email copied ✓");
     } catch {
       setCopyState("Use the email link ↗");
@@ -459,34 +626,34 @@ function App() {
       </a>
       <header className="site-header">
         <div className="header-inner page-width">
-          <a className="wordmark" href="#top" aria-label="Sijan Koirala home">
+          <a
+            className="wordmark"
+            href="#top"
+            aria-label={`${siteProfile.name} home`}
+          >
             <img
               className="brand-avatar"
-              src="/portrait.jpg"
+              src={siteProfile.portrait.src}
               alt=""
               width="32"
               height="32"
             />
-            <span>sijan</span>
+            <span>{siteProfile.wordmark}</span>
           </a>
-          <span className="header-role">Independent Web Developer</span>
+          <span className="header-role">{siteProfile.role}</span>
           <nav
             id="navigation"
             className={menuOpen ? "navigation is-open" : "navigation"}
             aria-label="Main navigation"
           >
-            {[
-              ["about", "About"],
-              ["work", "Work"],
-              ["services", "What I do"],
-            ].map(([id, label]) => (
+            {navLinks.map((item) => (
               <a
-                key={id}
-                href={`#${id}`}
-                aria-current={activeSection === id ? "location" : undefined}
+                key={item.id}
+                href={`#${item.id}`}
+                aria-current={activeSection === item.id ? "location" : undefined}
                 onClick={() => setMenuOpen(false)}
               >
-                {label}
+                {item.label}
               </a>
             ))}
             <a
@@ -519,46 +686,57 @@ function App() {
         >
           <div className="hero-topline">
             <span className="availability-pill">
-              <i className="status-dot" /> Open for collaborations
+              <i className="status-dot" /> {siteProfile.availability}
             </span>
             <span className="location-meta">
-              Biratnagar, Nepal <span aria-hidden="true">·</span>{" "}
+              {siteProfile.location} <span aria-hidden="true">·</span>{" "}
               <NepalClock />
             </span>
           </div>
           <div className="hero-main">
             <div className="hero-copy">
-              <span className="hero-intro">Sijan Koirala</span>
+              <span className="hero-intro">{heroContent.intro}</span>
               <h1 id="hero-title">
-                A little craft.
+                {heroContent.titleTop}
                 <br />
-                <span>A lot of code.</span>
+                <span>{heroContent.titleAccent}</span>
               </h1>
               <p className="hero-description">
-                I’m a web developer who cares about how things <em>feel</em>.
-                Turning good ideas into websites with character, clarity, and
-                purpose.
+                {heroContent.descriptionLead}
+                <em>{heroContent.descriptionEmphasis}</em>
+                {heroContent.descriptionTail}
               </p>
               <div className="hero-actions">
-                <a href="#work" className="primary-pill">
-                  Explore work
+                <a href={heroContent.primaryCta.href} className="primary-pill">
+                  {heroContent.primaryCta.label}
                 </a>
-                <a href="#contact" className="apple-link">
-                  Get in touch <Chevron />
+                <a href={heroContent.secondaryCta.href} className="apple-link">
+                  {heroContent.secondaryCta.label} <Chevron />
                 </a>
               </div>
             </div>
             <Sculpture />
           </div>
+          <dl className="hero-highlights" aria-label="Portfolio highlights">
+            {heroContent.highlights.map((item) => (
+              <div className="highlight-card" key={item.label}>
+                <dt>{item.label}</dt>
+                <dd>{item.value}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <div className="discipline-strip" aria-label="Focus areas">
           <div className="page-width discipline-inner">
-            <span>Creative development</span>
-            <span className="strip-divider" aria-hidden="true" />
-            <span>Thoughtful interfaces</span>
-            <span className="strip-divider" aria-hidden="true" />
-            <span>Built for the web</span>
+            {disciplines.map((item, idx) => (
+              <span className="discipline-item" key={item}>
+                {idx > 0 && (
+                  <span className="strip-divider" aria-hidden="true" />
+                )}
+                <span>{item}</span>
+              </span>
+            ))}
           </div>
         </div>
 
@@ -567,44 +745,62 @@ function App() {
           id="about"
           aria-labelledby="about-title"
         >
-          <div className="page-width about-inner">
-            <div className="about-photo">
-              <div className="photo-frame">
-                <img
-                  src="/portrait.jpg"
-                  width="460"
-                  height="460"
-                  alt="Sijan Koirala, web developer based in Nepal"
-                />
+          <div className="page-width">
+            <div className="about-inner">
+              <div className="about-photo">
+                <div className="photo-frame">
+                  <img
+                    src={siteProfile.portrait.src}
+                    width={siteProfile.portrait.width}
+                    height={siteProfile.portrait.height}
+                    alt={siteProfile.portrait.alt}
+                  />
+                </div>
+                <div className="photo-caption">
+                  <span>{siteProfile.name}</span>
+                  <span>{siteProfile.location}</span>
+                </div>
+                <dl className="about-facts" aria-label="Quick profile facts">
+                  {aboutContent.quickFacts.map((fact) => (
+                    <div key={fact.label}>
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
-              <div className="photo-caption">
-                <span>Sijan Koirala</span>
-                <span>Biratnagar, Nepal</span>
+              <div className="about-copy">
+                <span className="eyebrow">{aboutContent.eyebrow}</span>
+                <h2 id="about-title">
+                  {aboutContent.titleTop}
+                  <br />
+                  <span className="muted-heading">
+                    {aboutContent.titleMuted}
+                  </span>
+                </h2>
+                <p className="about-lead">{aboutContent.lead}</p>
+                {aboutContent.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+                <div className="about-signoff">
+                  <span className="signature">{siteProfile.firstName}.</span>
+                  <span>{siteProfile.signoff}</span>
+                </div>
               </div>
             </div>
-            <div className="about-copy">
-              <span className="eyebrow">About</span>
-              <h2 id="about-title">
-                Curious mind.
-                <br />
-                <span className="muted-heading">Careful hands.</span>
-              </h2>
-              <p className="about-lead">
-                Hi, I’m Sijan — a website developer & frontend engineer based in
-                Biratnagar, Nepal.
-              </p>
-              <p>
-                I like the space where design meets development. A layout that
-                breathes. A button that feels right. A website that makes sense
-                on the phone in your hand.
-              </p>
-              <p>
-                I build with React, modern CSS, and Node.js, bringing the visual
-                details and the code together from the very first sketch.
-              </p>
-              <div className="about-signoff">
-                <span className="signature">Sijan.</span>
-                <span>Based in Nepal · Building for the web</span>
+
+            <div className="principles-block">
+              <span className="eyebrow">How I approach the web</span>
+              <div className="principles-grid">
+                {aboutContent.principles.map((principle) => (
+                  <article className="principle-card" key={principle.number}>
+                    <span className="principle-number">
+                      {principle.number}
+                    </span>
+                    <h3>{principle.title}</h3>
+                    <p>{principle.description}</p>
+                  </article>
+                ))}
               </div>
             </div>
           </div>
@@ -628,13 +824,43 @@ function App() {
               Different directions, the same care.
             </p>
           </div>
+          <div
+            className="work-filters"
+            role="group"
+            aria-label="Filter explorations by category"
+          >
+            {filterCategories.map((category) => {
+              const count =
+                category === "All"
+                  ? projects.length
+                  : projects.filter((p) => p.filterGroup === category).length;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  className={
+                    activeFilter === category
+                      ? "filter-pill is-active"
+                      : "filter-pill"
+                  }
+                  aria-pressed={activeFilter === category}
+                  onClick={() => setActiveFilter(category)}
+                >
+                  <span>{category}</span>
+                  <span className="filter-count">{count}</span>
+                </button>
+              );
+            })}
+          </div>
           <div className="projects-grid">
-            {projects.map((project) => {
+            {visibleProjects.map((project) => {
               const Preview = previews[project.id];
+              const isFeatureWide =
+                project.id === "verve" || visibleProjects.length === 1;
               return (
                 <article
                   key={project.id}
-                  className={`project project-${project.id}`}
+                  className={`project project-${project.id}${isFeatureWide ? " is-wide" : ""}`}
                 >
                   <button
                     type="button"
@@ -649,7 +875,9 @@ function App() {
                   </button>
                   <div className="project-info">
                     <div>
-                      <span className="project-number">{project.number}</span>
+                      <span className="project-number">
+                        {project.number} · {project.role}
+                      </span>
                       <h3>
                         <button
                           type="button"
@@ -671,7 +899,9 @@ function App() {
                   </div>
                   <div className="project-meta">
                     <span>{project.category}</span>
-                    <span>Concept Study</span>
+                    <span>
+                      {project.year} · {project.status}
+                    </span>
                   </div>
                 </article>
               );
@@ -679,12 +909,44 @@ function App() {
           </div>
           <a
             className="apple-link github-link"
-            href="https://github.com/Sijankoirala09"
+            href={socialLinks[0].href}
             target="_blank"
             rel="noreferrer"
           >
             More under the hood on GitHub <Chevron />
           </a>
+        </section>
+
+        <section
+          className="process-section"
+          id="process"
+          aria-labelledby="process-title"
+        >
+          <div className="page-width">
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow">Working Process</span>
+                <h2 id="process-title">
+                  From first note{" "}
+                  <span className="muted-heading">to shipped build.</span>
+                </h2>
+              </div>
+              <p>
+                A calm, transparent workflow designed to keep design decisions,
+                code quality, and timelines clear at every step.
+              </p>
+            </div>
+            <div className="process-grid">
+              {processSteps.map((step) => (
+                <article className="process-card" key={step.number}>
+                  <span className="process-number">{step.number}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.summary}</p>
+                  <span className="process-detail">{step.details}</span>
+                </article>
+              ))}
+            </div>
+          </div>
         </section>
 
         <section
@@ -721,7 +983,13 @@ function App() {
                   </span>
                 </summary>
                 <div className="service-content">
-                  <p>{service.description}</p>
+                  <div>
+                    <p>{service.description}</p>
+                    <div className="service-meta-pills">
+                      <span>Best for: {service.bestFor}</span>
+                      <span>Typical pace: {service.typicalTimeline}</span>
+                    </div>
+                  </div>
                   <ul>
                     {service.items.map((item) => (
                       <li key={item}>{item}</li>
@@ -731,18 +999,61 @@ function App() {
               </details>
             ))}
           </div>
-          <div className="toolbox">
-            <span className="eyebrow">Tools of the trade</span>
-            <div>
-              {[
-                "React",
-                "JavaScript",
-                "TypeScript",
-                "Node.js",
-                "CSS",
-                "Git & GitHub",
-              ].map((tool) => (
-                <span key={tool}>{tool}</span>
+          <div className="stack-section">
+            <div className="stack-header">
+              <span className="eyebrow">Tools & Capabilities</span>
+              <p>
+                The core technologies and engineering habits I rely on to ship
+                fast, accessible interfaces.
+              </p>
+            </div>
+            <div className="stack-grid">
+              {skillGroups.map((group) => (
+                <article className="stack-card" key={group.category}>
+                  <h3>{group.category}</h3>
+                  <p>{group.description}</p>
+                  <div className="stack-pills">
+                    {group.items.map((item) => (
+                      <span key={item}>{item}</span>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="faq-section" id="faq" aria-labelledby="faq-title">
+          <div className="page-width faq-layout">
+            <div className="faq-intro">
+              <span className="eyebrow">Questions & Answers</span>
+              <h2 id="faq-title">
+                Good to know{" "}
+                <span className="muted-heading">before we start.</span>
+              </h2>
+              <p>
+                A quick overview of how I collaborate, what I build, and what to
+                send if you have something in mind.
+              </p>
+              <a href="#contact" className="apple-link">
+                Ask something directly <Chevron />
+              </a>
+            </div>
+            <div className="faq-list">
+              {faqs.map((faq, index) => (
+                <details
+                  className="faq-item"
+                  key={faq.question}
+                  open={index === 0}
+                >
+                  <summary>
+                    <span>{faq.question}</span>
+                    <span className="service-toggle" aria-hidden="true">
+                      +
+                    </span>
+                  </summary>
+                  <p>{faq.answer}</p>
+                </details>
               ))}
             </div>
           </div>
@@ -755,31 +1066,40 @@ function App() {
         >
           <div className="page-width">
             <div className="contact-top">
-              <span className="eyebrow">Your next idea starts here</span>
+              <span className="eyebrow">{contactContent.eyebrow}</span>
               <span>
-                <i className="status-dot" /> Let’s make something
+                <i className="status-dot" /> {contactContent.statusLabel}
               </span>
             </div>
             <a
               className="contact-heading"
-              href="mailto:sijankoirala.official@gmail.com"
+              href={`mailto:${siteProfile.email}`}
             >
               <h2 id="contact-title">
-                Got a good
+                {contactContent.headingTop}
                 <br />
-                <span>feeling?</span>
+                <span>{contactContent.headingMuted}</span>
               </h2>
               <Arrow diagonal />
             </a>
             <div className="contact-bottom">
-              <p>
-                A new website. An interesting collaboration.
-                <br />
-                Or just a hello — I’d love to hear it.
-              </p>
+              <div>
+                <p>
+                  {contactContent.descriptionLine1}
+                  <br />
+                  {contactContent.descriptionLine2}
+                </p>
+                <div className="contact-meta-row">
+                  <span>{contactContent.responseNote}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Local time: <NepalClock className="contact-clock" />
+                  </span>
+                </div>
+              </div>
               <div className="email-block">
-                <a href="mailto:sijankoirala.official@gmail.com">
-                  sijankoirala.official@gmail.com <Arrow diagonal />
+                <a href={`mailto:${siteProfile.email}`}>
+                  {siteProfile.email} <Arrow diagonal />
                 </a>
                 <button type="button" onClick={copyEmail}>
                   <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
@@ -810,11 +1130,9 @@ function App() {
       <footer className="site-footer">
         <div className="page-width footer-inner">
           <a className="footer-brand" href="#top">
-            sijan
+            {siteProfile.wordmark}
           </a>
-          <span className="footer-credit">
-            © 2026 Sijan Koirala · Made with intention in Nepal.
-          </span>
+          <span className="footer-credit">{siteProfile.copyright}</span>
           <div className="social-links">
             {socialLinks.map((link) => (
               <a

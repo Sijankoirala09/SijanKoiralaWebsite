@@ -172,3 +172,42 @@ test("page and project dialog pass automated accessibility checks", async ({
     .click();
   expect((await scan()).violations).toEqual([]);
 });
+
+test("work category filters, interactive modal previews, and FAQs work cleanly", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("group", { name: "Filter explorations by category" })
+    .getByRole("button", { name: /Web Experience/ })
+    .click();
+  await expect(page.locator("#work article.project")).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: "Explore Chronos Audio", exact: true }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Explore Chronos Audio", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  const playBtn = dialog.getByRole("button", {
+    name: "Play preview motion",
+    exact: true,
+  });
+  await playBtn.click();
+  await expect(
+    dialog.getByRole("button", { name: "Pause preview motion", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+
+  await page
+    .getByRole("group", { name: "Filter explorations by category" })
+    .getByRole("button", { name: /All/ })
+    .click();
+  await expect(page.locator("#work article.project")).toHaveCount(3);
+
+  const faq = page.locator(".faq-item").nth(1);
+  await faq.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(faq).toHaveAttribute("open", "");
+});
