@@ -13,6 +13,8 @@ npm ci
 npm run dev
 ```
 
+To preview with VS Code **Go Live** (Live Server), `.vscode/settings.json` sets `"liveServer.settings.root": "/dist"`. Run `npm run build` after source changes so `dist/` stays up to date before clicking **Go Live**.
+
 ## Build and check
 
 ```sh

@@ -74,6 +74,12 @@ function NepalClock() {
 }
 
 // Parametric anodized-titanium study: every rib is a projected 3D curve.
+const SCULPTURE_FORMS = [
+  "Torus — Form & feeling",
+  "Trefoil — Tension & rhythm",
+  "Harmonic — Balance & flow",
+];
+
 function Sculpture() {
   const [variation, setVariation] = useState(0);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
@@ -107,7 +113,12 @@ function Sculpture() {
           ),
         );
       }
-      const light = 58 + Math.sin(u - 0.5) * 14 + Math.cos(u * 2) * 4;
+      const depth = project(radius * Math.cos(u), radius * Math.sin(u), 0)[2];
+      const light =
+        58 +
+        Math.sin(u - 0.5 + pointer.x * 0.5) * 14 +
+        Math.cos(u * 2) * 4 +
+        (depth / 200) * 5;
       result.push({
         d:
           points
@@ -115,8 +126,8 @@ function Sculpture() {
               (p, j) => `${j ? "L" : "M"}${p[0].toFixed(2)},${p[1].toFixed(2)}`,
             )
             .join(" ") + "Z",
-        depth: project(radius * Math.cos(u), radius * Math.sin(u), 0)[2],
-        fill: `hsl(214 54% ${light}%)`,
+        depth,
+        fill: `hsl(214 58% ${Math.min(78, Math.max(36, light)).toFixed(1)}%)`,
       });
     }
     return result.sort((a, b) => a.depth - b.depth);
@@ -137,6 +148,8 @@ function Sculpture() {
     frame.current = requestAnimationFrame(() => setPointer(next));
   };
 
+  const formIndex = variation % 3;
+
   return (
     <div
       className="sculpture"
@@ -152,23 +165,34 @@ function Sculpture() {
         role="img"
         aria-label="An anodized blue sculptural loop made of a hundred fine ribs"
       >
+        <defs>
+          <radialGradient id="sculpture-halo" cx="50%" cy="46%" r="48%">
+            <stop offset="0%" stopColor="#8bbcf8" stopOpacity="0.34" />
+            <stop offset="65%" stopColor="#b5d3f8" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#dfebfa" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="260" cy="235" r="215" fill="url(#sculpture-halo)" />
         <ellipse
           cx="265"
           cy="448"
           rx="124"
           ry="10"
           fill="#0b192e"
-          opacity=".10"
+          opacity=".11"
         />
-        <g stroke="#1f4578" strokeWidth="0.7" strokeLinejoin="round">
+        <g stroke="#1b3f70" strokeWidth="0.7" strokeLinejoin="round">
           {ribs.map((rib, i) => (
             <path key={i} d={rib.d} fill={rib.fill} />
           ))}
         </g>
       </svg>
       <div className="sculpture-caption">
-        <span>FIG. 0{(variation % 3) + 1} — Form & feeling</span>
+        <span>
+          FIG. 0{formIndex + 1} · {SCULPTURE_FORMS[formIndex]}
+        </span>
         <button
+          type="button"
           onClick={() => setVariation((v) => v + 1)}
           aria-label="Change sculpture shape"
         >
@@ -252,7 +276,7 @@ function ChronosPreview() {
             <i
               key={i}
               style={{
-                height: `${8 + Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.3)) * 22}px`,
+                height: `${(8 + Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.3)) * 22).toFixed(2)}px`,
               }}
             />
           ))}
@@ -332,6 +356,7 @@ function ProjectDialog({ project, onClose }) {
       }}
     >
       <button
+        type="button"
         className="dialog-close"
         onClick={onClose}
         aria-label="Close project details"
@@ -405,8 +430,15 @@ function App() {
         document.querySelector(".menu-toggle")?.focus();
       }
     };
+    const onResize = () => {
+      if (window.innerWidth > 760) setMenuOpen(false);
+    };
     document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.removeEventListener("keydown", close);
+      window.removeEventListener("resize", onResize);
+    };
   }, [menuOpen]);
 
   const copyEmail = async () => {
@@ -459,6 +491,7 @@ function App() {
             </a>
           </nav>
           <button
+            type="button"
             className="menu-toggle"
             aria-expanded={menuOpen}
             aria-controls="navigation"
@@ -549,6 +582,7 @@ function App() {
                   className={`project project-${project.id}`}
                 >
                   <button
+                    type="button"
                     className="project-open"
                     onClick={() => setActiveProject(project)}
                     aria-label={`Explore ${project.title}`}
@@ -562,13 +596,17 @@ function App() {
                     <div>
                       <span className="project-number">{project.number}</span>
                       <h3>
-                        <button onClick={() => setActiveProject(project)}>
+                        <button
+                          type="button"
+                          onClick={() => setActiveProject(project)}
+                        >
                           {project.title}
                         </button>
                       </h3>
                       <p>{project.subtitle}</p>
                     </div>
                     <button
+                      type="button"
                       className="project-arrow"
                       aria-label={`Read about ${project.title}`}
                       onClick={() => setActiveProject(project)}
@@ -737,7 +775,7 @@ function App() {
                 <a href="mailto:sijankoirala.official@gmail.com">
                   sijankoirala.official@gmail.com <Arrow diagonal />
                 </a>
-                <button onClick={copyEmail}>
+                <button type="button" onClick={copyEmail}>
                   <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
                     <rect
                       x="6"

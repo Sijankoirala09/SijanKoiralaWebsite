@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f9fc" />
+    <meta name="theme-color" content="#f7faff" />
     <meta
       name="description"
       content="Sijan Koirala is a website developer and frontend engineer in Biratnagar, Nepal. Thoughtful websites, considered interfaces, and clean code."
@@ -33,5 +33,21 @@
   <body>
     <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          var root = document.getElementById("root");
+          if (root && !root.children.length) {
+            root.innerHTML =
+              '<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#f7faff;color:#0b192e;font-family:-apple-system,BlinkMacSystemFont,sans-serif">' +
+              '<section style="max-width:520px;background:#fff;border:1px solid rgba(11,35,75,.1);border-radius:20px;padding:32px;box-shadow:0 18px 42px rgba(11,35,75,.08)">' +
+              '<p style="margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#005ec4">Vite + React Portfolio</p>' +
+              '<h1 style="margin:0 0 12px;font-size:24px;line-height:1.2">Run the dev server or serve the built site</h1>' +
+              '<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#425571">This source file loads JSX modules that require Vite. Use <code>npm run dev</code> for live development, or run <code>npm run build</code> and open Go Live from <code>dist/</code> (configured in <code>.vscode/settings.json</code>).</p>' +
+              '</section></main>';
+          }
+        }, 250);
+      });
+    </script>
   </body>
 </html>
