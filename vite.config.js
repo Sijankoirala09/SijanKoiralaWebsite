@@ -5,4 +5,6 @@ export default defineConfig({
   plugins: [react()],
   base: "/",
   build: { target: "es2022" },
+  server: { host: true },
+  preview: { host: true },
 });

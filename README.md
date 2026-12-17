@@ -13,7 +13,9 @@ npm ci
 npm run dev
 ```
 
-To preview with VS Code **Go Live** (Live Server), `.vscode/settings.json` sets `"liveServer.settings.root": "/dist"`. Run `npm run build` after source changes so `dist/` stays up to date before clicking **Go Live**.
+`npm run dev` and `npm run preview` listen on all local network interfaces (`--host`), so you can open the printed **Network** URL (for example `http://<your-mac-ip>:5173`) from a phone or another device on the same Wi-Fi.
+
+To preview with VS Code **Go Live** (Live Server), `.vscode/settings.json` sets `"liveServer.settings.root": "/dist"` and `"liveServer.settings.useLocalIp": true`. Run `npm run build` after source changes so `dist/` stays up to date before clicking **Go Live**.
 
 ## Build and check
 
