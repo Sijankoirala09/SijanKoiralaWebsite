@@ -1,43 +1,129 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Arrow, Chevron } from "./components/Icons.jsx";
+import { Arrow, Chevron, MoonIcon, SunIcon } from "./components/Icons.jsx";
 import { NepalClock } from "./components/NepalClock.jsx";
 import { ProjectDialog } from "./components/ProjectDialog.jsx";
 import { previews } from "./components/ProjectPreviews.jsx";
 import { Sculpture } from "./components/Sculpture.jsx";
-import {
-  aboutContent,
-  contactContent,
-  faqs,
-  heroContent,
-  navLinks,
-  processSteps,
-  projects,
-  services,
-  siteProfile,
-  socialLinks,
-} from "./content.js";
+import { getContent, socialLinks } from "./content.js";
+
+const NEPALI_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
+const formatCount = (num, lang) =>
+  lang === "ne"
+    ? String(num).replace(/\d/g, (d) => NEPALI_DIGITS[Number(d)])
+    : String(num);
 
 function App() {
+  const [theme, setTheme] = useState("light");
+  const [lang, setLang] = useState("en");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeProject, setActiveProject] = useState(null);
-  const [activeFilter, setActiveFilter] = useState("All");
-  const [copyState, setCopyState] = useState("Copy email");
+  const [activeProjectId, setActiveProjectId] = useState(null);
+  const [activeFilter, setActiveFilter] = useState("all");
+  const [copyStatus, setCopyStatus] = useState("idle");
   const [activeSection, setActiveSection] = useState("");
   const copyTimer = useRef(null);
 
+  const content = useMemo(() => getContent(lang), [lang]);
+  const {
+    meta,
+    siteProfile,
+    navLinks,
+    heroContent,
+    aboutContent,
+    projects,
+    processSteps,
+    services,
+    faqs,
+    contactContent,
+    ui,
+  } = content;
+
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
-  const filterCategories = useMemo(
-    () => ["All", ...new Set(projects.map((p) => p.filterGroup))],
-    [],
-  );
+  // Sync saved/system preferences after hydration so SSR HTML matches first render
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "dark" || savedTheme === "light") {
+        setTheme(savedTheme);
+      } else {
+        const attrTheme = document.documentElement.getAttribute("data-theme");
+        if (attrTheme === "dark" || attrTheme === "light") {
+          setTheme(attrTheme);
+        } else if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
+          setTheme("dark");
+        }
+      }
+
+      const savedLang = localStorage.getItem("lang");
+      if (savedLang === "en" || savedLang === "ne") {
+        setLang(savedLang);
+      }
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.style.colorScheme = theme;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute(
+        "content",
+        theme === "dark" ? "#07101e" : "#f7faff",
+      );
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = meta.title;
+  }, [lang, meta.title]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem("theme", next);
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const selectLanguage = (nextLang) => {
+    setLang(nextLang);
+    try {
+      localStorage.setItem("lang", nextLang);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const filterCategories = useMemo(() => {
+    const groups = [];
+    const seen = new Set();
+    for (const p of projects) {
+      if (!seen.has(p.filterKey)) {
+        seen.add(p.filterKey);
+        groups.push({ key: p.filterKey, label: p.filterGroup });
+      }
+    }
+    return [{ key: "all", label: ui.work.allLabel }, ...groups];
+  }, [projects, ui.work.allLabel]);
 
   const visibleProjects = useMemo(
     () =>
-      activeFilter === "All"
+      activeFilter === "all"
         ? projects
-        : projects.filter((p) => p.filterGroup === activeFilter),
-    [activeFilter],
+        : projects.filter((p) => p.filterKey === activeFilter),
+    [activeFilter, projects],
+  );
+
+  const activeProject = useMemo(
+    () => projects.find((p) => p.id === activeProjectId) ?? null,
+    [projects, activeProjectId],
   );
 
   useEffect(() => {
@@ -80,18 +166,25 @@ function App() {
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(siteProfile.email);
-      setCopyState("Email copied ✓");
+      setCopyStatus("copied");
     } catch {
-      setCopyState("Use the email link ↗");
+      setCopyStatus("error");
     }
     clearTimeout(copyTimer.current);
-    copyTimer.current = setTimeout(() => setCopyState("Copy email"), 3500);
+    copyTimer.current = setTimeout(() => setCopyStatus("idle"), 3500);
   };
+
+  const copyLabel =
+    copyStatus === "copied"
+      ? ui.contact.emailCopied
+      : copyStatus === "error"
+        ? ui.contact.copyFallback
+        : ui.contact.copyEmail;
 
   return (
     <>
       <a className="skip-link" href="#main">
-        Skip to content
+        {ui.skipToContent}
       </a>
 
       <header className="site-header">
@@ -99,7 +192,7 @@ function App() {
           <a
             className="wordmark"
             href="#top"
-            aria-label={`${siteProfile.name} home`}
+            aria-label={ui.homeAriaLabel}
           >
             <img
               className="brand-avatar"
@@ -114,7 +207,7 @@ function App() {
           <nav
             id="navigation"
             className={menuOpen ? "navigation is-open" : "navigation"}
-            aria-label="Main navigation"
+            aria-label={ui.mainNavLabel}
           >
             {navLinks.map((item) => (
               <a
@@ -131,15 +224,55 @@ function App() {
               href="#contact"
               onClick={() => setMenuOpen(false)}
             >
-              Let’s talk
+              {ui.navContact}
             </a>
           </nav>
+          <div className="header-controls">
+            <div
+              className="lang-toggle"
+              role="group"
+              aria-label={ui.langGroupLabel}
+            >
+              <button
+                type="button"
+                className={lang === "en" ? "lang-btn is-active" : "lang-btn"}
+                aria-pressed={lang === "en"}
+                aria-label="English"
+                onClick={() => selectLanguage("en")}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                className={lang === "ne" ? "lang-btn is-active" : "lang-btn"}
+                aria-pressed={lang === "ne"}
+                aria-label="नेपाली"
+                onClick={() => selectLanguage("ne")}
+              >
+                ने
+              </button>
+            </div>
+            <button
+              type="button"
+              className="theme-toggle"
+              aria-label={theme === "dark" ? ui.switchToLight : ui.switchToDark}
+              aria-pressed={theme === "dark"}
+              title={theme === "dark" ? ui.switchToLight : ui.switchToDark}
+              onClick={toggleTheme}
+            >
+              {theme === "dark" ? (
+                <SunIcon className="theme-icon" />
+              ) : (
+                <MoonIcon className="theme-icon" />
+              )}
+            </button>
+          </div>
           <button
             type="button"
             className="menu-toggle"
             aria-expanded={menuOpen}
             aria-controls="navigation"
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-label={menuOpen ? ui.closeNav : ui.openNav}
             onClick={() => setMenuOpen((open) => !open)}
           >
             <span />
@@ -168,7 +301,7 @@ function App() {
             </span>
             <span className="location-meta">
               {siteProfile.location} <span aria-hidden="true">·</span>{" "}
-              <NepalClock />
+              <NepalClock lang={lang} />
             </span>
           </div>
           <div className="hero-main">
@@ -192,7 +325,7 @@ function App() {
                   {heroContent.secondaryCta.label} <Chevron />
                 </a>
               </div>
-              <div className="hero-socials" aria-label="Social profiles">
+              <div className="hero-socials" aria-label={ui.socialProfilesLabel}>
                 {socialLinks.map((link) => (
                   <a
                     key={link.label}
@@ -205,9 +338,12 @@ function App() {
                 ))}
               </div>
             </div>
-            <Sculpture />
+            <Sculpture lang={lang} theme={theme} />
           </div>
-          <dl className="hero-highlights" aria-label="Portfolio highlights">
+          <dl
+            className="hero-highlights"
+            aria-label={ui.portfolioHighlightsLabel}
+          >
             {heroContent.highlights.map((item) => (
               <div className="highlight-card" key={item.label}>
                 <dt>{item.label}</dt>
@@ -258,7 +394,7 @@ function App() {
               </div>
             </div>
 
-            <div className="stack-grid" aria-label="Core tools and capabilities">
+            <div className="stack-grid" aria-label={ui.coreToolsLabel}>
               {aboutContent.skillGroups.map((group) => (
                 <article className="stack-card" key={group.category}>
                   <h3>{group.category}</h3>
@@ -280,41 +416,40 @@ function App() {
         >
           <div className="section-heading">
             <div>
-              <span className="eyebrow">Selected Explorations</span>
+              <span className="eyebrow">{ui.work.eyebrow}</span>
               <h2 id="work-title">
-                Pixels with{" "}
-                <span className="muted-heading">a point of view.</span>
+                {ui.work.titleLead}{" "}
+                <span className="muted-heading">{ui.work.titleMuted}</span>
               </h2>
             </div>
-            <p>
-              Interface concepts exploring systems, sound, and everyday objects.
-              Click any card to try its interactive preview.
-            </p>
+            <p>{ui.work.description}</p>
           </div>
           <div
             className="work-filters"
             role="group"
-            aria-label="Filter explorations by category"
+            aria-label={ui.work.filterGroupLabel}
           >
             {filterCategories.map((category) => {
               const count =
-                category === "All"
+                category.key === "all"
                   ? projects.length
-                  : projects.filter((p) => p.filterGroup === category).length;
+                  : projects.filter((p) => p.filterKey === category.key).length;
               return (
                 <button
-                  key={category}
+                  key={category.key}
                   type="button"
                   className={
-                    activeFilter === category
+                    activeFilter === category.key
                       ? "filter-pill is-active"
                       : "filter-pill"
                   }
-                  aria-pressed={activeFilter === category}
-                  onClick={() => setActiveFilter(category)}
+                  aria-pressed={activeFilter === category.key}
+                  onClick={() => setActiveFilter(category.key)}
                 >
-                  <span>{category}</span>
-                  <span className="filter-count">{count}</span>
+                  <span>{category.label}</span>
+                  <span className="filter-count">
+                    {formatCount(count, lang)}
+                  </span>
                 </button>
               );
             })}
@@ -332,12 +467,12 @@ function App() {
                   <button
                     type="button"
                     className="project-open"
-                    onClick={() => setActiveProject(project)}
-                    aria-label={`Explore ${project.title}`}
+                    onClick={() => setActiveProjectId(project.id)}
+                    aria-label={`${ui.work.explorePrefix}${project.title}`}
                   >
-                    <Preview />
+                    <Preview lang={lang} />
                     <span className="project-hover">
-                      Interactive preview <Arrow diagonal />
+                      {ui.work.interactivePreview} <Arrow diagonal />
                     </span>
                   </button>
                   <div className="project-info">
@@ -348,7 +483,7 @@ function App() {
                       <h3>
                         <button
                           type="button"
-                          onClick={() => setActiveProject(project)}
+                          onClick={() => setActiveProjectId(project.id)}
                         >
                           {project.title}
                         </button>
@@ -363,8 +498,8 @@ function App() {
                     <button
                       type="button"
                       className="project-arrow"
-                      aria-label={`Read about ${project.title}`}
-                      onClick={() => setActiveProject(project)}
+                      aria-label={`${ui.work.readAboutPrefix}${project.title}`}
+                      onClick={() => setActiveProjectId(project.id)}
                     >
                       <Arrow diagonal />
                     </button>
@@ -385,7 +520,7 @@ function App() {
             target="_blank"
             rel="noreferrer"
           >
-            More under the hood on GitHub <Chevron />
+            {ui.work.githubCta} <Chevron />
           </a>
         </section>
 
@@ -397,19 +532,21 @@ function App() {
           <div className="page-width">
             <div className="section-heading">
               <div>
-                <span className="eyebrow">How I work &amp; what I do</span>
+                <span className="eyebrow">{ui.services.eyebrow}</span>
                 <h2 id="services-title">
-                  From “what if”{" "}
-                  <span className="muted-heading">to live on the web.</span>
+                  {ui.services.titleLead}{" "}
+                  <span className="muted-heading">
+                    {ui.services.titleMuted}
+                  </span>
                 </h2>
               </div>
-              <p>
-                A clear, collaborative workflow to turn an idea or design into a
-                fast, refined website.
-              </p>
+              <p>{ui.services.description}</p>
             </div>
 
-            <ol className="process-ribbon" aria-label="Working process">
+            <ol
+              className="process-ribbon"
+              aria-label={ui.services.processAriaLabel}
+            >
               {processSteps.map((step) => (
                 <li className="process-step" key={step.number}>
                   <span className="process-number">{step.number}</span>
@@ -427,7 +564,9 @@ function App() {
                   open={index === 0}
                 >
                   <summary>
-                    <span className="service-number">0{index + 1}</span>
+                    <span className="service-number">
+                      {formatCount(`0${index + 1}`, lang)}
+                    </span>
                     <h3>{service.title}</h3>
                     <span className="service-category">{service.category}</span>
                     <span className="service-toggle" aria-hidden="true">
@@ -438,8 +577,13 @@ function App() {
                     <div>
                       <p>{service.description}</p>
                       <div className="service-meta-pills">
-                        <span>Best for: {service.bestFor}</span>
-                        <span>Typical pace: {service.typicalTimeline}</span>
+                        <span>
+                          {ui.services.bestForLabel} {service.bestFor}
+                        </span>
+                        <span>
+                          {ui.services.typicalPaceLabel}{" "}
+                          {service.typicalTimeline}
+                        </span>
                       </div>
                     </div>
                     <ul>
@@ -461,17 +605,14 @@ function App() {
         >
           <div className="faq-layout">
             <div className="faq-intro">
-              <span className="eyebrow">Questions &amp; Answers</span>
+              <span className="eyebrow">{ui.faq.eyebrow}</span>
               <h2 id="faq-title">
-                Good to know{" "}
-                <span className="muted-heading">before we start.</span>
+                {ui.faq.titleLead}{" "}
+                <span className="muted-heading">{ui.faq.titleMuted}</span>
               </h2>
-              <p>
-                A quick overview of how I collaborate, what I build, and what to
-                expect when working together.
-              </p>
+              <p>{ui.faq.description}</p>
               <a href="#contact" className="apple-link">
-                Ask something directly <Chevron />
+                {ui.faq.cta} <Chevron />
               </a>
             </div>
             <div className="faq-list">
@@ -528,7 +669,8 @@ function App() {
                   <span>{contactContent.responseNote}</span>
                   <span aria-hidden="true">·</span>
                   <span>
-                    Local time: <NepalClock className="contact-clock" />
+                    {ui.contact.localTimeLabel}{" "}
+                    <NepalClock className="contact-clock" lang={lang} />
                   </span>
                 </div>
               </div>
@@ -554,7 +696,7 @@ function App() {
                       strokeLinecap="round"
                     />
                   </svg>
-                  <span aria-live="polite">{copyState}</span>
+                  <span aria-live="polite">{copyLabel}</span>
                 </button>
               </div>
             </div>
@@ -580,7 +722,7 @@ function App() {
               </a>
             ))}
           </div>
-          <a className="back-top" href="#top" aria-label="Back to top">
+          <a className="back-top" href="#top" aria-label={ui.footer.backToTop}>
             ↑
           </a>
         </div>
@@ -589,7 +731,8 @@ function App() {
       {activeProject && (
         <ProjectDialog
           project={activeProject}
-          onClose={() => setActiveProject(null)}
+          lang={lang}
+          onClose={() => setActiveProjectId(null)}
         />
       )}
     </>

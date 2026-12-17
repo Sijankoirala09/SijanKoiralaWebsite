@@ -1,15 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { heroContent } from "../content.js";
+import { getContent } from "../content.js";
+
+const NEPALI_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
+const formatIndex = (num, lang) =>
+  lang === "ne"
+    ? String(num).replace(/\d/g, (d) => NEPALI_DIGITS[Number(d)])
+    : String(num);
 
 /** Parametric anodized-titanium study: every rib is a projected 3D curve. */
-export function Sculpture() {
+export function Sculpture({ lang = "en", theme = "light" }) {
   const [variation, setVariation] = useState(0);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const frame = useRef(0);
 
+  const { heroContent, ui } = getContent(lang);
+  const sculptureUi = ui.sculpture;
+
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const formIndex = variation % heroContent.sculptureForms.length;
+  const isDark = theme === "dark";
 
   const ribs = useMemo(() => {
     const result = [];
@@ -41,8 +51,9 @@ export function Sculpture() {
         );
       }
       const depth = project(radius * Math.cos(u), radius * Math.sin(u), 0)[2];
+      const baseLight = isDark ? 52 : 58;
       const light =
-        58 +
+        baseLight +
         Math.sin(u - 0.5 + pointer.x * 0.5) * 14 +
         Math.cos(u * 2) * 4 +
         (depth / 200) * 5;
@@ -54,11 +65,11 @@ export function Sculpture() {
             )
             .join(" ") + "Z",
         depth,
-        fill: `hsl(214 58% ${Math.min(78, Math.max(36, light)).toFixed(1)}%)`,
+        fill: `hsl(214 ${isDark ? "68%" : "58%"} ${Math.min(78, Math.max(32, light)).toFixed(1)}%)`,
       });
     }
     return result.sort((a, b) => a.depth - b.depth);
-  }, [pointer, variation, formIndex]);
+  }, [pointer, variation, formIndex, isDark]);
 
   const move = (event) => {
     if (
@@ -89,13 +100,25 @@ export function Sculpture() {
         className="sculpture-svg"
         viewBox="0 0 520 490"
         role="img"
-        aria-label="An anodized blue sculptural loop made of a hundred fine ribs"
+        aria-label={sculptureUi.ariaLabel}
       >
         <defs>
           <radialGradient id="sculpture-halo" cx="50%" cy="46%" r="48%">
-            <stop offset="0%" stopColor="#8bbcf8" stopOpacity="0.34" />
-            <stop offset="65%" stopColor="#b5d3f8" stopOpacity="0.12" />
-            <stop offset="100%" stopColor="#dfebfa" stopOpacity="0" />
+            <stop
+              offset="0%"
+              stopColor={isDark ? "#4ea1ff" : "#8bbcf8"}
+              stopOpacity={isDark ? "0.24" : "0.34"}
+            />
+            <stop
+              offset="65%"
+              stopColor={isDark ? "#2f74cc" : "#b5d3f8"}
+              stopOpacity="0.12"
+            />
+            <stop
+              offset="100%"
+              stopColor={isDark ? "#0d1b31" : "#dfebfa"}
+              stopOpacity="0"
+            />
           </radialGradient>
         </defs>
         <circle cx="260" cy="235" r="215" fill="url(#sculpture-halo)" />
@@ -104,10 +127,14 @@ export function Sculpture() {
           cy="448"
           rx="124"
           ry="10"
-          fill="#0b192e"
-          opacity=".11"
+          fill={isDark ? "#000000" : "#0b192e"}
+          opacity={isDark ? ".38" : ".11"}
         />
-        <g stroke="#1b3f70" strokeWidth="0.7" strokeLinejoin="round">
+        <g
+          stroke={isDark ? "#09182c" : "#1b3f70"}
+          strokeWidth="0.7"
+          strokeLinejoin="round"
+        >
           {ribs.map((rib, i) => (
             <path key={i} d={rib.d} fill={rib.fill} />
           ))}
@@ -115,24 +142,29 @@ export function Sculpture() {
       </svg>
       <div className="sculpture-caption">
         <span>
-          FIG. 0{formIndex + 1} · {heroContent.sculptureForms[formIndex]}
+          {sculptureUi.figPrefix}
+          {formatIndex(`0${formIndex + 1}`, lang)} ·{" "}
+          {heroContent.sculptureForms[formIndex]}
         </span>
         <div className="sculpture-controls">
-          <div className="sculpture-steps" aria-label="Sculpture form presets">
+          <div
+            className="sculpture-steps"
+            aria-label={sculptureUi.presetsLabel}
+          >
             {heroContent.sculptureForms.map((label, idx) => (
               <button
-                key={label}
+                key={idx}
                 type="button"
                 className={
                   idx === formIndex
                     ? "sculpture-step is-active"
                     : "sculpture-step"
                 }
-                aria-label={`Select form 0${idx + 1}: ${label}`}
+                aria-label={`${sculptureUi.selectFormPrefix}${formatIndex(`0${idx + 1}`, lang)}: ${label}`}
                 aria-pressed={idx === formIndex}
                 onClick={() => setVariation(idx)}
               >
-                0{idx + 1}
+                {formatIndex(`0${idx + 1}`, lang)}
               </button>
             ))}
           </div>
@@ -140,7 +172,7 @@ export function Sculpture() {
             type="button"
             className="sculpture-next"
             onClick={() => setVariation((v) => v + 1)}
-            aria-label="Change sculpture shape"
+            aria-label={sculptureUi.changeShapeLabel}
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -151,7 +183,7 @@ export function Sculpture() {
                 strokeLinejoin="round"
               />
             </svg>
-            <span>Next form</span>
+            <span>{sculptureUi.nextForm}</span>
           </button>
         </div>
       </div>

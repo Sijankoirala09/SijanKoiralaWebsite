@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { getContent } from "../content.js";
 import { Asterisk } from "./Icons.jsx";
 
-function ApexPreview({ interactive = false }) {
+function ApexPreview({ interactive = false, lang = "en" }) {
   const [toggled, setToggled] = useState(true);
   const [checked, setChecked] = useState(true);
   const [clicked, setClicked] = useState(false);
+  const copy = getContent(lang).ui.previews.apex;
 
   return (
     <div
@@ -14,33 +16,33 @@ function ApexPreview({ interactive = false }) {
       <div className="apex-sheet">
         <div className="mock-top">
           <span className="apex-logo">apex</span>
-          <span>Interface System · v1.0</span>
+          <span>{copy.systemLabel}</span>
         </div>
         <div className="apex-title">
-          Small details.
+          {copy.titleTop}
           <br />
-          <span>Better interfaces.</span>
+          <span>{copy.titleAccent}</span>
         </div>
         <div className="apex-components">
           <div className="apex-type">
-            <small>Typography</small>
+            <small>{copy.typographyLabel}</small>
             <span>Aa</span>
-            <div>Balanced rhythm & scale</div>
+            <div>{copy.typographyNote}</div>
           </div>
           <div className="apex-controls">
-            <small>Controls</small>
+            <small>{copy.controlsLabel}</small>
             {interactive ? (
               <button
                 type="button"
                 className="mock-button mock-interactive"
                 onClick={() => setClicked((c) => !c)}
               >
-                <span>{clicked ? "Confirmed" : "Continue"}</span>
+                <span>{clicked ? copy.confirmedLabel : copy.continueLabel}</span>
                 <span>{clicked ? "✓" : "›"}</span>
               </button>
             ) : (
               <div className="mock-button">
-                <span>Continue</span>
+                <span>{copy.continueLabel}</span>
                 <span>›</span>
               </div>
             )}
@@ -49,7 +51,7 @@ function ApexPreview({ interactive = false }) {
                 <>
                   <button
                     type="button"
-                    aria-label="Toggle demo switch"
+                    aria-label={copy.toggleSwitchLabel}
                     aria-pressed={toggled}
                     className={
                       toggled
@@ -60,7 +62,7 @@ function ApexPreview({ interactive = false }) {
                   />
                   <button
                     type="button"
-                    aria-label="Toggle demo checkbox"
+                    aria-label={copy.toggleCheckboxLabel}
                     aria-pressed={checked}
                     className={
                       checked
@@ -93,8 +95,9 @@ function ApexPreview({ interactive = false }) {
   );
 }
 
-function ChronosPreview({ interactive = false }) {
+function ChronosPreview({ interactive = false, lang = "en" }) {
   const [playing, setPlaying] = useState(false);
+  const copy = getContent(lang).ui.previews.chronos;
 
   return (
     <div
@@ -106,7 +109,7 @@ function ChronosPreview({ interactive = false }) {
       aria-hidden={interactive ? undefined : "true"}
     >
       <span className="chronos-wordmark">chronos</span>
-      <span className="chronos-caption">Spatial Audio Study</span>
+      <span className="chronos-caption">{copy.caption}</span>
       <div className="record">
         <div className="record-center">
           <Asterisk />
@@ -114,14 +117,14 @@ function ChronosPreview({ interactive = false }) {
       </div>
       <div className="audio-player">
         <div>
-          <span className="audio-track">Somewhere, slower.</span>
-          <span className="audio-artist">Sound & motion concept</span>
+          <span className="audio-track">{copy.track}</span>
+          <span className="audio-artist">{copy.artist}</span>
         </div>
         {interactive ? (
           <button
             type="button"
             className="audio-play mock-interactive"
-            aria-label={playing ? "Pause preview motion" : "Play preview motion"}
+            aria-label={playing ? copy.pauseLabel : copy.playLabel}
             aria-pressed={playing}
             onClick={() => setPlaying((p) => !p)}
           >
@@ -149,8 +152,9 @@ function ChronosPreview({ interactive = false }) {
   );
 }
 
-function VervePreview({ interactive = false }) {
+function VervePreview({ interactive = false, lang = "en" }) {
   const [bagCount, setBagCount] = useState(0);
+  const copy = getContent(lang).ui.previews.verve;
 
   return (
     <div
@@ -160,16 +164,18 @@ function VervePreview({ interactive = false }) {
       <div className="verve-site">
         <div className="verve-nav">
           <span>verve</span>
-          <span>Everyday Objects</span>
-          <span>Bag ({bagCount})</span>
+          <span>{copy.category}</span>
+          <span>
+            {copy.bagLabel} ({bagCount})
+          </span>
         </div>
         <div className="verve-grid">
           <div className="verve-copy">
-            <small>Less, considered</small>
+            <small>{copy.tagline}</small>
             <span>
-              Good things.
+              {copy.titleTop}
               <br />
-              <em>Quietly made.</em>
+              <em>{copy.titleAccent}</em>
             </span>
             {interactive ? (
               <button
@@ -177,10 +183,10 @@ function VervePreview({ interactive = false }) {
                 className="verve-cta mock-interactive"
                 onClick={() => setBagCount((c) => (c + 1) % 4)}
               >
-                {bagCount > 0 ? "Added to bag ✓" : "Explore collection ›"}
+                {bagCount > 0 ? copy.addedCta : copy.exploreCta}
               </button>
             ) : (
-              <div>Explore collection ›</div>
+              <div>{copy.exploreCta}</div>
             )}
           </div>
           <div className="vase-scene">
@@ -188,7 +194,7 @@ function VervePreview({ interactive = false }) {
             <div className="vase">
               <div className="vase-opening" />
             </div>
-            <span>Vessel 01</span>
+            <span>{copy.vesselLabel}</span>
           </div>
         </div>
       </div>

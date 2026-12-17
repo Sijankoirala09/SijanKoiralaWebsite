@@ -212,3 +212,155 @@ test("work category filters, interactive modal previews, and FAQs work cleanly",
   await page.keyboard.press("Enter");
   await expect(faq).toHaveAttribute("open", "");
 });
+
+test("dark and light mode toggle updates theme, persists, and passes accessibility checks", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(
+    page.getByRole("button", { name: "Switch to light mode" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition)
+        .map((a) => a.finished),
+    ),
+  );
+
+  const scan = () =>
+    new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+  expect((await scan()).violations).toEqual([]);
+
+  await page
+    .getByRole("button", { name: "Explore Apex UI", exact: true })
+    .click();
+  expect((await scan()).violations).toEqual([]);
+  await page.keyboard.press("Escape");
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("Nepali and English language toggle translates content, persists, and fits cleanly", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+  await page.getByRole("button", { name: "नेपाली", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ne");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "अलिकति कला।",
+  );
+  await expect(page.locator("#about h2")).toContainText("जिज्ञासु मन।");
+  if (!isMobile) {
+    await expect(
+      page.getByRole("navigation").getByRole("link", { name: "परिचय" }),
+    ).toBeVisible();
+  }
+
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      `No overflow in Nepali at ${width}px`,
+    ).toBe(true);
+  }
+
+  // Test dark mode + Nepali together for WCAG accessibility
+  await page.getByRole("button", { name: "डार्क मोडमा बदल्नुहोस्" }).click();
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition)
+        .map((a) => a.finished),
+    ),
+  );
+  const a11y = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(a11y.violations).toEqual([]);
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ne");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "A little craft.",
+  );
+});
+
+test("layout, header, and dialogs adapt cleanly across phone, landscape, tablet, and desktop viewports", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+
+  const viewports = [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+    { width: 667, height: 375 },
+    { width: 768, height: 1024 },
+    { width: 1024, height: 768 },
+    { width: 1280, height: 800 },
+    { width: 1920, height: 1080 },
+  ];
+
+  for (const vp of viewports) {
+    await page.setViewportSize(vp);
+    const metrics = await page.evaluate(() => {
+      const hdr = document.querySelector(".header-inner");
+      const wrappedNav = [...document.querySelectorAll(".navigation a")].filter(
+        (a) => getComputedStyle(a).display !== "none" && a.getClientRects().length > 1,
+      );
+      return {
+        docOverflow: document.documentElement.scrollWidth > window.innerWidth,
+        hdrOverflow: hdr.scrollWidth > hdr.clientWidth,
+        wrappedCount: wrappedNav.length,
+      };
+    });
+    expect(metrics.docOverflow, `No doc overflow at ${vp.width}x${vp.height}`).toBe(false);
+    expect(metrics.hdrOverflow, `No header overflow at ${vp.width}x${vp.height}`).toBe(false);
+    expect(metrics.wrappedCount, `No wrapped nav links at ${vp.width}x${vp.height}`).toBe(0);
+  }
+
+  for (const vp of [
+    { width: 320, height: 568 },
+    { width: 667, height: 375 },
+  ]) {
+    await page.setViewportSize(vp);
+    for (const title of ["Apex UI", "Chronos Audio", "Verve Storefront"]) {
+      await page
+        .getByRole("button", { name: `Explore ${title}`, exact: true })
+        .click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      const fits = await dialog.evaluate(
+        (el) =>
+          el.scrollWidth <= el.clientWidth + 1 &&
+          el.getBoundingClientRect().width <= window.innerWidth,
+      );
+      expect(fits, `${title} dialog fits at ${vp.width}x${vp.height}`).toBe(true);
+      await page.keyboard.press("Escape");
+    }
+  }
+});

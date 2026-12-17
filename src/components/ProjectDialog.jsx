@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
-import { siteProfile } from "../content.js";
+import { getContent } from "../content.js";
 import { Arrow, Chevron } from "./Icons.jsx";
 import { previews } from "./ProjectPreviews.jsx";
 
 /** Quick Look modal displaying an interactive project study. */
-export function ProjectDialog({ project, onClose }) {
+export function ProjectDialog({ project, onClose, lang = "en" }) {
   const ref = useRef(null);
+  const { siteProfile, ui } = getContent(lang);
+  const dialogUi = ui.dialog;
 
   useEffect(() => {
     const dialog = ref.current;
@@ -39,11 +41,11 @@ export function ProjectDialog({ project, onClose }) {
         type="button"
         className="dialog-close"
         onClick={onClose}
-        aria-label="Close project details"
+        aria-label={dialogUi.closeLabel}
       >
         ×
       </button>
-      <Preview interactive />
+      <Preview interactive lang={lang} />
       <div className="dialog-body">
         <span className="eyebrow">
           {project.number} · {project.role} · {project.year}
@@ -52,17 +54,17 @@ export function ProjectDialog({ project, onClose }) {
         <p className="dialog-intro">{project.description}</p>
         <div className="dialog-details">
           <div>
-            <h3>The idea</h3>
+            <h3>{dialogUi.ideaHeading}</h3>
             <p>{project.idea}</p>
           </div>
           <div>
-            <h3>The approach</h3>
+            <h3>{dialogUi.approachHeading}</h3>
             <p>{project.approach}</p>
           </div>
         </div>
         {project.deliverables?.length > 0 && (
           <div className="dialog-deliverables">
-            <h3>What’s explored</h3>
+            <h3>{dialogUi.exploredHeading}</h3>
             <ul>
               {project.deliverables.map((item) => (
                 <li key={item}>{item}</li>
@@ -75,17 +77,14 @@ export function ProjectDialog({ project, onClose }) {
             <span key={tag}>{tag}</span>
           ))}
         </div>
-        <p className="concept-note">
-          An interface exploration from my portfolio. The artwork is a concept
-          preview, not a live client product.
-        </p>
+        <p className="concept-note">{dialogUi.conceptNote}</p>
         <div className="dialog-actions">
           <a
             className="apple-link"
-            href={`mailto:${siteProfile.email}?subject=${encodeURIComponent(`Project inquiry (${project.title})`)}`}
+            href={`mailto:${siteProfile.email}?subject=${encodeURIComponent(`${dialogUi.inquirySubjectPrefix} (${project.title})`)}`}
             onClick={onClose}
           >
-            Have something like this in mind? <Chevron />
+            {dialogUi.inquiryCta} <Chevron />
           </a>
           {project.liveUrl && (
             <a
@@ -94,7 +93,7 @@ export function ProjectDialog({ project, onClose }) {
               target="_blank"
               rel="noreferrer"
             >
-              Visit live site <Arrow diagonal />
+              {dialogUi.visitLiveSite} <Arrow diagonal />
             </a>
           )}
         </div>
