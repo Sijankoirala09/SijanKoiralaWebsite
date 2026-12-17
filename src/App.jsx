@@ -57,6 +57,8 @@ function App() {
 
   useEffect(() => {
     if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const close = (e) => {
       if (e.key === "Escape") {
         setMenuOpen(false);
@@ -69,6 +71,7 @@ function App() {
     document.addEventListener("keydown", close);
     window.addEventListener("resize", onResize);
     return () => {
+      document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", close);
       window.removeEventListener("resize", onResize);
     };
@@ -144,6 +147,14 @@ function App() {
           </button>
         </div>
       </header>
+
+      {menuOpen && (
+        <div
+          className="nav-backdrop"
+          aria-hidden="true"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
 
       <main id="main">
         <section
